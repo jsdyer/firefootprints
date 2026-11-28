@@ -1,40 +1,45 @@
-import { cleanLines } from './model.mjs';
-const input = document.querySelector('#input');
-const output = document.querySelector('#output');
-const status = document.querySelector('#status');
-const copy = document.querySelector('#copy');
-function update() {
-  const result = cleanLines(input.value);
-  output.value = result.text;
-  status.textContent = result.count
-    ? `${result.count} unique ${result.count === 1 ? 'line' : 'lines'}. ${result.removed} ${result.removed === 1 ? 'duplicate' : 'duplicates'} removed.`
-    : 'Paste one item per line or restore the example.';
-  copy.disabled = result.count === 0;
-}
-input.addEventListener('input', update);
-document.querySelector('#sample').addEventListener('click', () => {
-  input.value = input.defaultValue;
-  update();
-});
-document.querySelector('#clear').addEventListener('click', () => {
-  input.value = '';
-  update();
-  input.focus();
-});
-if (navigator.clipboard && window.isSecureContext) {
-  copy.hidden = false;
-  copy.disabled = true;
-  copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(output.value);
-      status.textContent = 'Result copied.';
-    } catch {
-      output.focus();
-      output.select();
-      status.textContent = 'Copy was unavailable. The result is selected so you can copy it manually.';
+import { placeMatches, recordMatches } from "./model.mjs";
+
+const query = document.querySelector("#q");
+if (query) {
+  const places = [...document.querySelectorAll("[data-place]")];
+  const count = document.querySelector("#search-count");
+  function update() {
+    let matches = 0;
+    for (const item of places) {
+      item.hidden = !placeMatches(item.dataset.place, query.value);
+      if (!item.hidden) matches += 1;
     }
-  });
+    count.textContent = matches ? `${matches} ${matches === 1 ? "community" : "communities"}` : "No indexed community matches. Try a province or clear the search.";
+  }
+  query.closest(".search").hidden = false;
+  query.addEventListener("input", update);
+  update();
 }
-if (input.value) update();
-// Namespace future preference storage as coolcode:<tool-id>:<key>.
-// Do not persist pasted text or uploads by default.
+
+const filters = document.querySelector("#filters");
+if (filters) {
+  const year = document.querySelector("#year");
+  const cause = document.querySelector("#cause");
+  const records = [...document.querySelectorAll("[data-record]")];
+  const shapes = new Map([...document.querySelectorAll("[data-shape]")].map(shape => [shape.dataset.shape, shape]));
+  function update() {
+    let matches = 0;
+    for (const row of records) {
+      const visible = recordMatches(row.dataset, year.value, cause.value);
+      row.hidden = !visible;
+      const shape = shapes.get(row.dataset.record);
+      if (shape) shape.style.display = visible ? "" : "none";
+      if (visible) matches += 1;
+    }
+    document.querySelector("#count").textContent = matches ? `${matches} mapped ${matches === 1 ? "record" : "records"}, nearest first.` : "No records match these filters.";
+  }
+  filters.hidden = false;
+  filters.addEventListener("change", update);
+  document.querySelector("#reset").addEventListener("click", () => {
+    year.value = "";
+    cause.value = "";
+    update();
+  });
+  update();
+}

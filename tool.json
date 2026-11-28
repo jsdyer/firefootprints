@@ -1,16 +1,44 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "firefootprints",
+  "title": "Fire Footprints",
+  "description": "Find historical wildfire perimeters within 25 km of a Canadian community. See when they were mapped, their closest distance and the cause recorded by the fire agency.",
+  "category": "places",
+  "tags": [
+    "wildfire history",
+    "Canada",
+    "fire perimeters",
+    "Canadian National Fire Database",
+    "wildland fire",
+    "fire causes",
+    "Natural Resources Canada"
+  ],
+  "icon": "map-pin",
+  "url": "/firefootprints/",
+  "source": "https://github.com/jsdyer/firefootprints",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Natural Resources Canada’s Canadian National Fire Database supplies fire perimeters and agency cause codes. Federal geographical names supply the community reference points.",
+    "cadence": "Monthly",
+    "probes": [
+      {
+        "label": "Archive checked",
+        "url": "https://coolcode.ca/firefootprints/data/status.json",
+        "path": [
+          "checked"
+        ],
+        "count_at": {
+          "path": [
+            "count"
+          ],
+          "unit": "mapped fire records"
+        }
+      }
+    ]
+  },
+  "result_directory": {
+    "path": "places/",
+    "title": "Wildfire history by Canadian community"
   }
 }

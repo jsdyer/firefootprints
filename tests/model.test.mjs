@@ -1,21 +1,17 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { cleanLines } from '../web/model.mjs';
-test('trims, removes blanks and preserves first-seen order', () => {
-  assert.deepEqual(cleanLines('  Halifax\nLangley\nHalifax\n\nVancouver  '), {
-    text: 'Halifax\nLangley\nVancouver', count: 3, removed: 1,
-  });
+import test from "node:test";
+import assert from "node:assert/strict";
+import { placeMatches, recordMatches } from "../web/model.mjs";
+
+test("search handles accents, punctuation, regions and arbitrary new communities", () => {
+  assert.ok(placeMatches("Sept-Îles QC Quebec", "quebec sept iles"));
+  assert.ok(placeMatches("Val-d'Or Quebec", "Val d'or"));
+  assert.ok(placeMatches("A New Community, Alberta", "community alberta"));
+  assert.ok(!placeMatches("Jasper AB Alberta", "Ottawa"));
 });
-test('supports Windows and old Mac line endings', () => {
-  assert.equal(cleanLines('a\r\nb\ra').text, 'a\nb');
+test("filters intersect a year and an explicit reported cause", () => {
+  const row = { year: "2023", cause: "Unknown or unreported" };
+  assert.ok(recordMatches(row, "", ""));
+  assert.ok(recordMatches(row, "2023", row.cause));
+  assert.ok(!recordMatches(row, "2022", row.cause));
+  assert.ok(!recordMatches(row, "", "Human"));
 });
-test('empty text and whitespace produce an empty result', () => {
-  assert.deepEqual(cleanLines(' \n\t'), { text: '', count: 0, removed: 0 });
-});
-test('preserves case and Unicode', () => {
-  assert.equal(cleanLines('Québec\nquébec\n東京\nQuébec').text, 'Québec\nquébec\n東京');
-});
-test('treats markup as ordinary text', () => {
-  assert.equal(cleanLines('<script>alert(1)</script>\n<script>alert(1)</script>').text, '<script>alert(1)</script>');
-});
-test('rejects non-text input', () => { assert.throws(() => cleanLines(null), TypeError); });

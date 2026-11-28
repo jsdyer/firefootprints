@@ -1,0 +1,40 @@
+name: Refresh national fire perimeters
+on:
+  schedule:
+    - cron: '27 13 12 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: refresh-national-fire-perimeters
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Install geometry library for the system Python
+        run: sudo apt-get update -qq && sudo apt-get install -y python3-gdal
+      - name: Check NRCan mapped fire archive
+        run: /usr/bin/python3 scripts/refresh.py
+      - name: Validate snapshot and geometry
+        run: /usr/bin/python3 -m unittest discover -s tests -v
+      - name: Build all community pages
+        run: python3 scripts/build.py
+      - name: Publish validated archive check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! git diff --quiet -- web/data/; then
+            git add web/data/
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh validated Canadian fire perimeter snapshot'
+            git push origin HEAD:main
+          fi
+          gh workflow run pages.yml --ref main

@@ -1,138 +1,204 @@
-#!/usr/bin/env python3
-"""Build a browser tool using Python's standard library; no network required."""
+"""Build the static pages and directory using the last validated local snapshot."""
 from html import escape
 import json
 from pathlib import Path
 import re
 import shutil
 import tempfile
-from urllib.parse import urlsplit
+from xml.etree import ElementTree as ET
 
 from search_metadata import add_search_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
-SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+BASE = "https://coolcode.ca/firefootprints/"
+CATALOGUE = "https://cwfis.cfs.nrcan.gc.ca/en/catalogue/results/668421c2-4477-410b-9dd0-aea980c5b4f0"
+DOWNLOADS = "https://cwfis.cfs.nrcan.gc.ca/downloads/nfdb/fire_poly/current_version/"
+PROVINCES = dict(BC="British Columbia", AB="Alberta", SK="Saskatchewan", MB="Manitoba", ON="Ontario", QC="Quebec",
+                 NB="New Brunswick", NS="Nova Scotia", NL="Newfoundland and Labrador", PE="Prince Edward Island",
+                 YT="Yukon", NT="Northwest Territories", NU="Nunavut", PC="Parks Canada")
+CAUSES = {"N":"Natural", "H":"Human", "H-PB":"Prescribed burn", "RE":"Reburn; original cause unspecified",
+          "U":"Unknown or unreported", "":"Unreported"}
+COMMITMENTS = '<p data-coolcode-commitments class="commit">No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p>'
 
 
-def metadata(root=ROOT):
-    tool = json.loads((root / "tool.json").read_text(encoding="utf-8"))
-    required = {"id", "title", "description", "category", "tags", "icon", "url", "source", "hosting", "access", "data_info"}
-    if not isinstance(tool, dict) or set(tool) != required:
-        raise ValueError("tool.json has missing or unknown fields")
-    for key in required - {"tags", "data_info"}:
-        if not isinstance(tool[key], str) or not tool[key].strip():
-            raise ValueError(f"tool.json: {key} must be a nonempty string")
-    if not SLUG.fullmatch(tool["id"]) or tool["url"] != f'/{tool["id"]}/' or tool["hosting"] != "project":
-        raise ValueError("Use a lowercase tool ID, matching /id/ URL and project hosting")
-    if not isinstance(tool["tags"], list) or not all(isinstance(t, str) and t.strip() for t in tool["tags"]):
-        raise ValueError("tags must be an array of nonempty strings")
-    if tool["access"] != "browser":
-        raise ValueError("This starter produces an immediately usable browser tool; use access: browser")
-    info = tool["data_info"]
-    if (not isinstance(info, dict) or info.get("mode") not in ("snapshot", "live", "local", "reference", "mixed")
-            or not isinstance(info.get("detail"), str) or not info["detail"].strip()):
-        raise ValueError("Describe the tool's inputs for its homepage card in data_info")
-    guide = (root / "README.md").read_text(encoding="utf-8")
-    begin, end = "<!-- coolcode:guide -->", "<!-- /coolcode:guide -->"
-    if guide.count(begin) != 1 or guide.count(end) != 1 or not guide.partition(begin)[2].partition(end)[0].strip() or guide.index(begin) > guide.index(end):
-        raise ValueError("Include a practical README note between the coolcode:guide markers")
-    source = urlsplit(tool["source"])
-    if source.scheme != "https" or not source.hostname or source.username is not None or any(c.isspace() for c in tool["source"]) or "\\" in tool["source"]:
-        raise ValueError("source must be an HTTPS URL without credentials or whitespace")
-    return tool
+def h(value):
+    return escape(str(value), quote=True)
 
 
-def read_common_pages(root):
-    directory = root / "common-pages"
-    path = directory / "manifest.json"
-    if not path.exists():
-        return []
-    if directory.is_symlink() or path.is_symlink():
-        raise ValueError("Common-use definitions must not be symlinks")
-    entries = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(entries, list):
-        raise ValueError("Expected a list of common-use pages")
-    seen = set()
-    for entry in entries:
-        if not isinstance(entry, dict) or set(entry) != {"slug", "title", "description"}:
-            raise ValueError("Each common-use page needs a slug, title and description")
-        if not all(isinstance(v, str) and v.strip() for v in entry.values()):
-            raise ValueError("Empty or invalid common-use page field")
-        slug = entry["slug"]
-        if not SLUG.fullmatch(slug) or slug in seen:
-            raise ValueError("Common-use slugs must be safe, unique directory names")
-        seen.add(slug)
-    return entries
+def cause_text(record):
+    cause = record["cause"].upper()
+    text = CAUSES.get(cause, f'Agency code {record["cause"]}')
+    if record["prescribed"].strip().upper() in {"Y","YES","1"} and cause != "H-PB":
+        return f"{text} · flagged as prescribed"
+    return text
 
 
-def render_page(page, tool, asset_prefix):
-    page = page.replace("{{ASSET_PREFIX}}", asset_prefix)
-    for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():
-        placeholder = "{{" + token + "}}"
-        if placeholder not in page:
-            raise ValueError(f"Missing template placeholder: {placeholder}")
-        page = page.replace(placeholder, escape(tool[key], quote=True))
-    slug = tool["id"]
-    on_coolcode = (
-        slug != "coolcode-tool-template"
-        and tool["source"].rstrip("/") == f"https://github.com/jsdyer/{slug}"
-    )
-    site_markup = {
-        "{{COMMITMENTS}}": ('<p data-coolcode-commitments><small>No CoolCode account · No ads · '
-                            '<a href="/about/#our-commitments">How CoolCode works</a></small></p>'),
-        "{{VISIT_COUNTER}}": '<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>',
-        "{{ISSUE_LINK}}": f'<a href="https://coolcode.ca/report/?tool={slug}" referrerpolicy="no-referrer">Report an issue</a>',
-    }
-    for placeholder, markup in site_markup.items():
-        if placeholder not in page:
-            raise ValueError(f"Missing template placeholder: {placeholder}")
-        page = page.replace(placeholder, markup if on_coolcode else "")
-    if re.search(r"\{\{[A-Z_]+\}\}", page):
-        raise ValueError("Unresolved template placeholder in web/index.html")
-    return add_search_metadata(page, tool)
+def number_km(record):
+    if record["inside"]:
+        return "Reference point in footprint"
+    metres = record["metres"]
+    return "Under 0.1 km" if metres < 100 else f"{metres / 1000:.1f} km"
+
+
+def source_note(status, place=None):
+    places = ''
+    if place:
+        places = (f'<p>Community reference point: <a href="https://toponymes.rncan.gc.ca/search-place-names/unique?id={h(place["id"])}">'
+                  f'Canadian Geographical Names Database, {h(place["name"])}</a> ({place["lat"]:.4f}°, {place["lon"]:.4f}°).</p>')
+    editions = ', '.join(h(x) for x in status["layers"])
+    return f"""<details class="sources"><summary>Sources, dates and licences</summary>
+<p>Canadian Forest Service. 2025. <a href="{CATALOGUE}">Canadian National Fire Database – Agency Fire Data</a>.
+Natural Resources Canada, Canadian Forest Service, Northern Forestry Centre, Edmonton, Alberta.
+<a href="{DOWNLOADS}NFDB_poly_shapefile_metadata.pdf">Field definitions and attribution</a> · <a href="{DOWNLOADS}NFDB_poly_update_log.txt">Regional coverage notes</a> ·
+<a href="{DOWNLOADS}NFDB_poly.zip">Download national polygons (large ZIP)</a>.</p>
+<p>Source layers: {editions}. Last successful archive check: <time>{h(status["checked"])}</time>. The archive is checked monthly. Each agency submits historical perimeters on its own timetable.</p>
+{places}<p>Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.
+BC fire perimeters are published by the BC Ministry of Forests, Lands and Natural Resource Operations, BC Wildfire Service, under the
+<a href="https://www2.gov.bc.ca/gov/content/data/policy-standards/data-policies/open-data/open-government-licence-bc">Open Government Licence – British Columbia</a>.
+Ontario data produced by Natural Resources Canada under licence with the Ontario Ministry of Natural Resources © Queen’s Printer for Ontario, 2025.
+<a href="https://www.donneesquebec.ca/fr/licence/#cc-by">Québec open data licence</a>.</p></details>"""
+
+
+def place_items(places, prefix):
+    items = []
+    for p in sorted(places, key=lambda v:v["name"].casefold()):
+        count = len(p["records"])
+        items.append(f'<li data-place="{h(p["name"] + " " + p["region"] + " " + PROVINCES[p["region"]])}">'
+                     f'<a href="{prefix}{h(p["slug"])}/"><strong>{h(p["name"])}</strong><span>{h(PROVINCES[p["region"]])}</span>'
+                     f'<small>{count} mapped {"record" if count == 1 else "records"}</small></a></li>')
+    return "".join(items)
+
+
+def picker(data, prefix):
+    places = data["places"]
+    return f"""<section class="index" aria-labelledby="choose"><h2 id="choose">Find a community</h2>
+<p>Choose a place to see fires within {data["radiusKm"]} km of its named reference point.</p>
+<div class="search" hidden><label for="q">Community or province</label><input id="q" type="search" placeholder="Try Jasper or Alberta" autocomplete="off"><p role="status" id="search-count"></p></div>
+<ul class="place-list">{place_items(places, prefix)}</ul></section>"""
+
+
+def compact_years(years):
+    runs = []
+    for year in sorted(years):
+        if runs and runs[-1][1] == year - 1:
+            runs[-1][1] = year
+        else:
+            runs.append([year, year])
+    return ", ".join(str(a) if a == b else f"{a}–{b}" for a, b in runs)
+
+
+def record_title(r):
+    return r["name"].strip() or r["fire"].strip() or r["ref"].strip() or "Unnamed fire record"
+
+
+def results(place, data):
+    records = place["records"]
+    if not records:
+        return f'<section><h2>What the archive shows</h2><p>No mapped perimeter in this edition reaches within {data["radiusKm"]} km of this point during the search period. Smaller fires and unmapped years can be missing.</p></section>'
+    rows = []
+    shapes = []
+    values = sorted({cause_text(r) for r in records})
+    years = sorted({r["year"] for r in records}, reverse=True)
+    for index, r in enumerate(records):
+        area = r["hectares"]
+        size = "Unreported" if area is None else ("Under 0.1" if area < 0.1 else f"{area:,.1f}")
+        desc = cause_text(r)
+        label = record_title(r)
+        identifiers = " · ".join(dict.fromkeys(x for x in (r["fire"], r["ref"], r["agency"]) if x and x != label))
+        rows.append(f'<tr data-year="{r["year"]}" data-cause="{h(desc)}" data-record="{index}" id="record-{index}">'
+                    f'<td><strong>{r["year"]}</strong><br>{h(label)}<small>{h(identifiers)}</small></td><td>{h(number_km(r))}</td>'
+                    f'<td>{h(desc)}</td><td>{size}</td></tr>')
+        if r["shape"]:
+            shapes.append(f'<path data-shape="{index}" d="{h(r["shape"])}" fill-rule="evenodd"><title>{r["year"]} · {h(label)} · {h(number_km(r))}</title></path>')
+    options = lambda choices: ''.join(f'<option>{h(v)}</option>' for v in choices)
+    radius = data["radiusKm"]
+    units = radius * 10
+    return f"""<section><h2>Mapped fire records</h2>
+<div id="filters" class="filters" hidden><div><label for="year">Year</label><select id="year"><option value="">All years</option>{options(years)}</select></div>
+<div><label for="cause">Reported cause</label><select id="cause"><option value="">All causes</option>{options(values)}</select></div>
+<button type="button" id="reset">Clear filters</button></div>
+<p id="count" role="status">{len(records)} mapped records, nearest first.</p>
+<figure><svg viewBox="{-units} {-units} {units*2} {units*2}" role="img" aria-labelledby="plot-title">
+<title id="plot-title">Historical fire perimeters around {h(place["name"])}. North is up. See the table for individual records.</title>
+<g class="grid"><path d="M{-units},0 H{units} M0,{-units} V{units}"/><circle r="{units//2}"/><circle r="{units-1}"/></g>
+<g class="outlines">{''.join(shapes)}</g><circle class="origin" r="3"/><text x="0" y="{-units+16}" text-anchor="middle">N</text></svg>
+<figcaption>Orange shapes show mapped perimeters. The dot marks {h(place["name"])}. Rings show {radius/2:g} and {radius} km; north is up. Shapes are simplified for display. Small fires may only be visible in the table.</figcaption></figure>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Fire records, scroll horizontally as needed"><table><caption>Nearest distance to the mapped footprint. Area refers to the entire source polygon.</caption>
+<thead><tr><th scope="col">Year / agency record</th><th scope="col">Distance</th><th scope="col">Cause</th><th scope="col">Area (ha)</th></tr></thead>
+<tbody>{''.join(rows)}</tbody></table></div></section>"""
 
 
 def build(root=ROOT):
-    tool = metadata(root)
-    output = root / "dist"
-    if output.is_symlink():
-        raise ValueError("dist must not be a symlink")
-    web = root / "web"
-    if web.is_symlink() or any(p.is_symlink() for p in web.rglob("*")):
-        raise ValueError("web/ must not contain symlinks")
-    with tempfile.TemporaryDirectory(prefix="coolcode-tool-") as temporary:
-        stage = Path(temporary) / "site"
-        shutil.copytree(web, stage)
-        index = stage / "index.html"
-        page = index.read_text(encoding="utf-8")
-        common = read_common_pages(root)
-        links = ' · '.join(f'<a href="./{entry["slug"]}/">{escape(entry["title"])}</a>' for entry in common)
-        marker = "<!-- common-use-links -->"
-        if common and marker not in page:
-            raise ValueError("Add the common-use-links marker to the main page")
-        page = page.replace(marker, f'<nav aria-label="Common uses">{links}</nav>' if common else "")
-        index.write_text(render_page(page, tool, "./"), encoding="utf-8")
-        for entry in common:
-            directory = stage / entry["slug"]
-            if directory.exists():
-                raise ValueError(f"Common-use route collides with web content: {entry['slug']}")
-            directory.mkdir()
-            definition = root / "common-pages" / (entry["slug"] + ".html")
-            if definition.is_symlink():
-                raise ValueError("Common-use HTML must not be a symlink")
-            preset = dict(tool, title=entry["title"], description=entry["description"],
-                          url=f'{tool["url"]}{entry["slug"]}/')
-            body = render_page(definition.read_text(encoding="utf-8"), preset, "../")
-            (directory / "index.html").write_text(body, encoding="utf-8")
-        (stage / ".nojekyll").touch()
-        if output.exists():
-            shutil.rmtree(output)
-        shutil.copytree(stage, output)
-    print(f'Built dist/ for {tool["id"]}')
+    tool = json.loads((root/"tool.json").read_text())
+    data = json.loads((root/"web/data/places.json").read_text())
+    status = json.loads((root/"web/data/status.json").read_text())
+    if len(data["places"]) != status["communities"] or status["endYear"] != data["endYear"] or status["count"] < 1:
+        raise ValueError("Status and community records disagree")
+    slugs = [p["slug"] for p in data["places"]]
+    if len(slugs) != len(set(slugs)) or any(not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', s) for s in slugs):
+        raise ValueError("Invalid place route")
+    template = (root/"web/index.html").read_text()
+    with tempfile.TemporaryDirectory() as temp:
+        stage = Path(temp)/"dist"
+        shutil.copytree(root/"web", stage)
+        # Full collection is a build input; visitors receive only the selected page and tiny status.
+        (stage/"data/places.json").unlink()
+        search_urls = []
+        def emit(route, title, description, body, indexable=True):
+            directory = stage/route
+            directory.mkdir(parents=True, exist_ok=True)
+            prefix = "../" * len(Path(route).parts) or "./"
+            rendered = template.replace("{{TITLE}}",h(title)).replace("{{DESCRIPTION}}",h(description)).replace("{{PREFIX}}",prefix).replace("{{BODY}}",body)
+            page_tool = dict(tool, title=title, description=description, url=tool["url"]+route)
+            rendered = add_search_metadata(rendered,page_tool,category="ReferenceApplication")
+            if not indexable:
+                rendered = rendered.replace("</head>",'<meta name="robots" content="noindex,follow"></head>')
+            (directory/"index.html").write_text(rendered,encoding="utf-8")
+            if route and indexable:
+                search_urls.append(BASE+route)
+        start, end, radius = data["startYear"], data["endYear"], data["radiusKm"]
+        period = f"{start}–{end}"
+        total = len(data["places"])
+        regions = len({p["region"] for p in data["places"]})
+        intro = f'<p class="intro">Look up a community to see how close historical wildfires came, which years they occurred and what the fire agency recorded as the cause.</p>{COMMITMENTS}'
+        coverage = (f'<p class="coverage"><b>Historical records · {period}</b> · {total} selected communities in {regions} provinces and territories. '
+                    'Only agency-mapped fires appear. For current conditions, use your provincial or territorial fire service.</p>')
+        emit("", "Historical wildfires near Canadian communities",tool["description"],
+             f'<h1>Fire Footprints</h1>{intro}{coverage}{picker(data,"places/")}{source_note(status)}')
+        emit("places/", "Canadian wildfire history by community",f"Browse {total} community profiles and compare nearby mapped fires from {period}.",
+             f'<a href="../">← Fire Footprints</a><h1>Wildfire history by community</h1>{coverage}{picker(data,"")}{source_note(status)}')
+        for p in data["places"]:
+            name, area = p["name"], PROVINCES[p["region"]]
+            count = len(p["records"])
+            title = f"Wildfire history near {name}, {area}"
+            description = f"{count} mapped fire records within {radius} km of {name} in the {period} search. Explore distance, area and reported cause."
+            yr = data["agencyYears"].get(p["region"], [])
+            agency = (f'Across the entire region, the {h(p["region"])} source agency has polygons for {compact_years(yr)} in this search period.' if yr else
+                      "The archive contains no entries for this region’s agency in the selected period.")
+            summary = ""
+            if count:
+                nearest = p["records"][0]
+                inside = sum(r["inside"] for r in p["records"])
+                summary = (f'<p class="finding">{inside} mapped {"record includes" if inside == 1 else "records include"} the reference point.</p>' if inside else
+                           f'<p class="finding">Closest mapped record: {h(number_km(nearest))} from the reference point, in {nearest["year"]}.</p>')
+            body = f"""<a href="../">← All communities</a><h1>{h(title)}</h1><p class="intro">{h(description)}</p>{COMMITMENTS}
+{summary}{results(p,data)}<section><h2>How to read this result</h2>
+<p>Distances run from the federal place-name point to the nearest mapped area, including polygon holes. A fire that surrounds the point has distance zero only if the point falls in the mapped footprint. The point represents one location in the community.</p>
+<p>{agency} Coverage varies by agency, year and fire size. One incident can have several records. An unknown cause can mean the cause was undetermined or the agency supplied no information.
+Prescribed burns can also appear. This historical record cannot establish losses, property exposure or current fire risk.</p></section>
+{source_note(status,p)}<p><a href="../">Look up another community</a> · <a href="https://coolcode.ca/">Explore more Canadian public data</a></p>"""
+            emit(f'places/{p["slug"]}/',title,description,body,indexable=count>0)
+        namespace = "http://www.sitemaps.org/schemas/sitemap/0.9"
+        site = ET.Element("urlset", xmlns=namespace)
+        for url in search_urls:
+            ET.SubElement(ET.SubElement(site,"url"),"loc").text=url
+        ET.ElementTree(site).write(stage/"sitemap.xml",encoding="utf-8",xml_declaration=True)
+        (stage/".nojekyll").touch()
+        output=root/"dist"
+        if output.exists(): shutil.rmtree(output)
+        shutil.copytree(stage,output)
+    print(f"Built {len(slugs)} community profiles; {len(search_urls)} sitemap URLs.")
 
 
 if __name__ == "__main__":
-    try:
-        build()
-    except (OSError, ValueError) as exc:
-        raise SystemExit(f"Build failed: {exc}")
+    build()

@@ -1,0 +1,266 @@
+[
+  {
+    "name": "Charlottetown",
+    "region": "PE",
+    "id": "BAARG",
+    "lat": 46.240278,
+    "lon": -63.134722,
+    "type": "CITY"
+  },
+  {
+    "name": "Chibougamau",
+    "region": "QC",
+    "id": "EMAQT",
+    "lat": 49.913994,
+    "lon": -74.367196,
+    "type": "UNP"
+  },
+  {
+    "name": "Dawson",
+    "region": "YT",
+    "id": "KABPC",
+    "lat": 64.06,
+    "lon": -139.431944,
+    "type": "TOWN"
+  },
+  {
+    "name": "Edson",
+    "region": "AB",
+    "id": "IACMW",
+    "lat": 53.5836111,
+    "lon": -116.4327778,
+    "type": "TOWN"
+  },
+  {
+    "name": "Flin Flon",
+    "region": "MB",
+    "id": "GAILW",
+    "lat": 54.766735,
+    "lon": -101.867054,
+    "type": "CITY"
+  },
+  {
+    "name": "Fort McMurray",
+    "region": "AB",
+    "id": "IAFFI",
+    "lat": 56.6963889,
+    "lon": -111.3608333,
+    "type": "UNP"
+  },
+  {
+    "name": "Fort Nelson",
+    "region": "BC",
+    "id": "JDIGT",
+    "lat": 58.805555,
+    "lon": -122.697222,
+    "type": "UNP"
+  },
+  {
+    "name": "Fort Smith",
+    "region": "NT",
+    "id": "LAILN",
+    "lat": 60.0053,
+    "lon": -111.8829,
+    "type": "TOWN"
+  },
+  {
+    "name": "Fredericton",
+    "region": "NB",
+    "id": "DAFMJ",
+    "lat": 45.945278,
+    "lon": -66.666667,
+    "type": "CITY"
+  },
+  {
+    "name": "Gander",
+    "region": "NL",
+    "id": "AAHSV",
+    "lat": 48.957189,
+    "lon": -54.588561,
+    "type": "TOWN"
+  },
+  {
+    "name": "Halifax",
+    "region": "NS",
+    "id": "CAPHL",
+    "lat": 44.647401,
+    "lon": -63.590651,
+    "type": "UNP"
+  },
+  {
+    "name": "Hay River",
+    "region": "NT",
+    "id": "LAKGC",
+    "lat": 60.8097,
+    "lon": -115.7898,
+    "type": "TOWN"
+  },
+  {
+    "name": "Jasper",
+    "region": "AB",
+    "id": "IAMCJ",
+    "lat": 52.8777778,
+    "lon": -118.0830556,
+    "type": "UNP"
+  },
+  {
+    "name": "Kamloops",
+    "region": "BC",
+    "id": "JAFNW",
+    "lat": 50.675833,
+    "lon": -120.339444,
+    "type": "CITY"
+  },
+  {
+    "name": "Kelowna",
+    "region": "BC",
+    "id": "JAFUV",
+    "lat": 49.888056,
+    "lon": -119.495556,
+    "type": "CITY"
+  },
+  {
+    "name": "Kenora",
+    "region": "ON",
+    "id": "FDGDQ",
+    "lat": 49.7638889,
+    "lon": -94.5066667,
+    "type": "UNP"
+  },
+  {
+    "name": "La Ronge",
+    "region": "SK",
+    "id": "HAFJY",
+    "lat": 55.1178856,
+    "lon": -105.290525,
+    "type": "TOWN"
+  },
+  {
+    "name": "Labrador City",
+    "region": "NL",
+    "id": "ABFQA",
+    "lat": 52.9605694,
+    "lon": -66.9365973,
+    "type": "TOWN"
+  },
+  {
+    "name": "Lytton",
+    "region": "BC",
+    "id": "JCLLT",
+    "lat": 50.231111,
+    "lon": -121.581389,
+    "type": "VILG"
+  },
+  {
+    "name": "Prince Albert",
+    "region": "SK",
+    "id": "HAPNV",
+    "lat": 53.199517,
+    "lon": -105.760094,
+    "type": "CITY"
+  },
+  {
+    "name": "Prince George",
+    "region": "BC",
+    "id": "JBLVS",
+    "lat": 53.913056,
+    "lon": -122.745278,
+    "type": "CITY"
+  },
+  {
+    "name": "Red Lake",
+    "region": "ON",
+    "id": "FCKDP",
+    "lat": 51.018577,
+    "lon": -93.826179,
+    "type": "UNP"
+  },
+  {
+    "name": "Sept-Îles",
+    "region": "QC",
+    "id": "EMBMP",
+    "lat": 50.2183333,
+    "lon": -66.3844444,
+    "type": "UNP"
+  },
+  {
+    "name": "Shelburne",
+    "region": "NS",
+    "id": "CBIKP",
+    "lat": 43.763215,
+    "lon": -65.323507,
+    "type": "TOWN"
+  },
+  {
+    "name": "Slave Lake",
+    "region": "AB",
+    "id": "IAIJK",
+    "lat": 55.2822222,
+    "lon": -114.7702778,
+    "type": "TOWN"
+  },
+  {
+    "name": "Thompson",
+    "region": "MB",
+    "id": "GBBRP",
+    "lat": 55.743333,
+    "lon": -97.855278,
+    "type": "CITY"
+  },
+  {
+    "name": "Thunder Bay",
+    "region": "ON",
+    "id": "FCWFV",
+    "lat": 42.88038,
+    "lon": -79.03468,
+    "type": "UNP"
+  },
+  {
+    "name": "Timmins",
+    "region": "ON",
+    "id": "FCWMG",
+    "lat": 48.47153,
+    "lon": -81.33132,
+    "type": "CITY"
+  },
+  {
+    "name": "Upper Tantallon",
+    "region": "NS",
+    "id": "CBNAJ",
+    "lat": 44.687808,
+    "lon": -63.877807,
+    "type": "UNP"
+  },
+  {
+    "name": "Val-d'Or",
+    "region": "QC",
+    "id": "EMBNX",
+    "lat": 48.1025,
+    "lon": -77.790556,
+    "type": "UNP"
+  },
+  {
+    "name": "Whitehorse",
+    "region": "YT",
+    "id": "KAHFT",
+    "lat": 60.7242144,
+    "lon": -135.0560981,
+    "type": "CITY"
+  },
+  {
+    "name": "Williams Lake",
+    "region": "BC",
+    "id": "JBTMB",
+    "lat": 52.129167,
+    "lon": -122.14,
+    "type": "CITY"
+  },
+  {
+    "name": "Yellowknife",
+    "region": "NT",
+    "id": "LBAMG",
+    "lat": 62.4536,
+    "lon": -114.37,
+    "type": "CITY"
+  }
+]
