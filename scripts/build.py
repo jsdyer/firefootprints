@@ -18,6 +18,12 @@ PROVINCES = dict(BC="British Columbia", AB="Alberta", SK="Saskatchewan", MB="Man
                  YT="Yukon", NT="Northwest Territories", NU="Nunavut", PC="Parks Canada")
 CAUSES = {"N":"Natural", "H":"Human", "H-PB":"Prescribed burn", "RE":"Reburn; original cause unspecified",
           "U":"Unknown or unreported", "":"Unreported"}
+PARK_GUIDES = {
+    "kelowna-bc": ("bear-creek-park", "Bear Creek Park"),
+    "kamloops-bc": ("okanagan-and-southern-interior", "Okanagan and southern Interior parks"),
+    "williams-lake-bc": ("cariboo-and-north-thompson", "Cariboo and North Thompson parks"),
+    "fort-nelson-bc": ("northern-bc", "northern BC parks"),
+}
 COMMITMENTS = '<p data-coolcode-commitments class="commit">No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p>'
 
 
@@ -181,12 +187,17 @@ def build(root=ROOT):
                 inside = sum(r["inside"] for r in p["records"])
                 summary = (f'<p class="finding">{inside} mapped {"record includes" if inside == 1 else "records include"} the reference point.</p>' if inside else
                            f'<p class="finding">Closest mapped record: {h(number_km(nearest))} from the reference point, in {nearest["year"]}.</p>')
+            park_note = ""
+            if p["slug"] in PARK_GUIDES:
+                park_slug, label = PARK_GUIDES[p["slug"]]
+                park_note = (f'<p>Planning a visit? <a href="https://coolcode.ca/parkready/records/{park_slug}/">'
+                             f'Check entrances and published notices for {h(label)}</a> in Park Ready.</p>')
             body = f"""<a href="../">← All communities</a><h1>{h(title)}</h1><p class="intro">{h(description)}</p>{COMMITMENTS}
 {summary}{results(p,data)}<section><h2>How to read this result</h2>
 <p>Distances run from the federal place-name point to the nearest mapped area, including polygon holes. A fire that surrounds the point has distance zero only if the point falls in the mapped footprint. The point represents one location in the community.</p>
 <p>{agency} Coverage varies by agency, year and fire size. One incident can have several records. An unknown cause can mean the cause was undetermined or the agency supplied no information.
 Prescribed burns can also appear. This historical record cannot establish losses, property exposure or current fire risk.</p></section>
-{source_note(status,p)}<p><a href="../">Look up another community</a> · <a href="https://coolcode.ca/">Explore more Canadian public data</a></p>"""
+{park_note}{source_note(status,p)}<p><a href="../">Look up another community</a> · <a href="https://coolcode.ca/">Explore more Canadian public data</a></p>"""
             emit(f'places/{p["slug"]}/',title,description,body,indexable=count>0)
         namespace = "http://www.sitemaps.org/schemas/sitemap/0.9"
         site = ET.Element("urlset", xmlns=namespace)
