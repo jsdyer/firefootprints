@@ -1,7 +1,7 @@
 {
   "id": "firefootprints",
   "title": "Fire Footprints",
-  "description": "Find historical wildfire perimeters within 25 km of a Canadian community. See when they were mapped, their closest distance and the cause recorded by the fire agency.",
+  "description": "Compare historical Canadian wildfire maps side by side. Choose a year and distance to see which fire perimeters came closest to two communities.",
   "category": "places",
   "tags": [
     "wildfire history",
@@ -10,7 +10,13 @@
     "Canadian National Fire Database",
     "wildland fire",
     "fire causes",
-    "Natural Resources Canada"
+    "Natural Resources Canada",
+    "wildfire maps",
+    "Jasper",
+    "Fort McMurray",
+    "Upper Tantallon",
+    "Kelowna",
+    "Halifax"
   ],
   "icon": "map-pin",
   "url": "/firefootprints/",

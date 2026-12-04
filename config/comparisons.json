@@ -1,0 +1,153 @@
+{
+  "pairs": [
+    [
+      "halifax-and-upper-tantallon",
+      "halifax-ns",
+      "upper-tantallon-ns"
+    ],
+    [
+      "jasper-and-fort-mcmurray",
+      "jasper-ab",
+      "fort-mcmurray-ab"
+    ],
+    [
+      "kelowna-and-kamloops",
+      "kelowna-bc",
+      "kamloops-bc"
+    ]
+  ],
+  "census": {
+    "charlottetown-pe": {
+      "id": "2021A00051102075",
+      "name": "Charlottetown, City (CY)"
+    },
+    "chibougamau-qc": {
+      "id": "2021A00052499025",
+      "name": "Chibougamau, Ville (V)"
+    },
+    "dawson-yt": {
+      "id": "2021A00056001029",
+      "name": "Dawson, Town (T)"
+    },
+    "edson-ab": {
+      "id": "2021A00054814024",
+      "name": "Edson, Town (T)"
+    },
+    "flin-flon-mb": {
+      "id": "2021A00054621064",
+      "name": "Flin Flon (Part), City (CY)"
+    },
+    "fort-mcmurray-ab": {
+      "id": "2021A00054816037",
+      "name": "Wood Buffalo, Specialized municipality (SM)"
+    },
+    "fort-nelson-bc": {
+      "id": "2021A00055959007",
+      "name": "Northern Rockies, Regional municipality (RGM)"
+    },
+    "fort-smith-nt": {
+      "id": "2021A00056105001",
+      "name": "Fort Smith, Town (T)"
+    },
+    "fredericton-nb": {
+      "id": "2021A00051310032",
+      "name": "Fredericton, City (C)"
+    },
+    "gander-nl": {
+      "id": "2021A00051006009",
+      "name": "Gander, Town (T)"
+    },
+    "halifax-ns": {
+      "id": "2021A00051209034",
+      "name": "Halifax, Regional municipality (RGM)"
+    },
+    "hay-river-nt": {
+      "id": "2021A00056105016",
+      "name": "Hay River, Town (T)"
+    },
+    "jasper-ab": {
+      "id": "2021A00054815033",
+      "name": "Jasper, Specialized municipality (SM)"
+    },
+    "kamloops-bc": {
+      "id": "2021A00055933042",
+      "name": "Kamloops, City (CY)"
+    },
+    "kelowna-bc": {
+      "id": "2021A00055935010",
+      "name": "Kelowna, City (CY)"
+    },
+    "kenora-on": {
+      "id": "2021A00053560010",
+      "name": "Kenora, City (CY)"
+    },
+    "la-ronge-sk": {
+      "id": "2021A00054718041",
+      "name": "La Ronge, Town (T)"
+    },
+    "labrador-city-nl": {
+      "id": "2021A00051010032",
+      "name": "Labrador City, Town (T)"
+    },
+    "lytton-bc": {
+      "id": "2021A00055933015",
+      "name": "Lytton, Village (VL)"
+    },
+    "prince-albert-sk": {
+      "id": "2021A00054715066",
+      "name": "Prince Albert, City (CY)"
+    },
+    "prince-george-bc": {
+      "id": "2021A00055953023",
+      "name": "Prince George, City (CY)"
+    },
+    "red-lake-on": {
+      "id": "2021A00053560042",
+      "name": "Red Lake, Municipality (MU)"
+    },
+    "sept-iles-qc": {
+      "id": "2021A00052497007",
+      "name": "Sept-Îles, Ville (V)"
+    },
+    "shelburne-ns": {
+      "id": "2021A00051201008",
+      "name": "Shelburne, Town (T)"
+    },
+    "slave-lake-ab": {
+      "id": "2021A00054817029",
+      "name": "Slave Lake, Town (T)"
+    },
+    "thompson-mb": {
+      "id": "2021A00054622026",
+      "name": "Thompson, City (CY)"
+    },
+    "thunder-bay-on": {
+      "id": "2021A00053558004",
+      "name": "Thunder Bay, City (CY)"
+    },
+    "timmins-on": {
+      "id": "2021A00053556027",
+      "name": "Timmins, City (CY)"
+    },
+    "upper-tantallon-ns": {
+      "id": "2021A00051209034",
+      "name": "Halifax, Regional municipality (RGM)"
+    },
+    "val-d-or-qc": {
+      "id": "2021A00052489008",
+      "name": "Val-d'Or, Ville (V)"
+    },
+    "whitehorse-yt": {
+      "id": "2021A00056001009",
+      "name": "Whitehorse, City (CY)"
+    },
+    "williams-lake-bc": {
+      "id": "2021A00055941009",
+      "name": "Williams Lake, City (CY)"
+    },
+    "yellowknife-nt": {
+      "id": "2021A00056106023",
+      "name": "Yellowknife, City (CY)"
+    }
+  }
+}

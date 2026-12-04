@@ -30,6 +30,20 @@ def main():
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{server.server_port}/firefootprints/")
+                page.locator("#maps svg").first.wait_for()
+                assert page.locator("#maps svg").count()==2
+                page.locator("#shared button").first.click()
+                assert page.locator(".perimeter:not(.dim)").count()==2
+                page.locator('[data-y="2023"]').click()
+                page.select_option("#radius","5")
+                page.wait_for_function("document.querySelector('#notice').textContent.includes('5 km')")
+                page.reload()
+                page.locator("#maps svg").first.wait_for()
+                assert page.locator("#when").input_value()=="2023"
+                assert page.locator("#radius").input_value()=="5"
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                page.select_option("#first","jasper-ab")
+                page.wait_for_function("document.querySelector('#context a')?.href.includes('2021A00054815033')")
                 page.get_by_label("Community or province").fill("jasper")
                 assert page.locator("[data-place]:visible").count()==1
                 page.screenshot(path=str(screenshots/"mobile.png"))

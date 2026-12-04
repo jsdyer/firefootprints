@@ -43,3 +43,5 @@ if (filters) {
   });
   update();
 }
+
+if (document.querySelector('#compare')) import('./compare.mjs');

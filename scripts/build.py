@@ -7,6 +7,7 @@ import shutil
 import tempfile
 from xml.etree import ElementTree as ET
 
+import comparisons
 from search_metadata import add_search_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -149,7 +150,9 @@ def build(root=ROOT):
         shutil.copytree(root/"web", stage)
         # Full collection is a build input; visitors receive only the selected page and tiny status.
         (stage/"data/places.json").unlink()
-        search_urls = []
+        config=json.loads((root/"config/comparisons.json").read_text())
+        indexed=comparisons.prepare(stage,data,config,record_title,cause_text)
+        search_urls = [BASE]
         def emit(route, title, description, body, indexable=True):
             directory = stage/route
             directory.mkdir(parents=True, exist_ok=True)
@@ -165,12 +168,22 @@ def build(root=ROOT):
         start, end, radius = data["startYear"], data["endYear"], data["radiusKm"]
         period = f"{start}–{end}"
         total = len(data["places"])
-        regions = len({p["region"] for p in data["places"]})
-        intro = f'<p class="intro">Look up a community to see how close historical wildfires came, which years they occurred and what the fire agency recorded as the cause.</p>{COMMITMENTS}'
-        coverage = (f'<p class="coverage"><b>Historical records · {period}</b> · {total} selected communities in {regions} provinces and territories. '
-                    'Only agency-mapped fires appear. For current conditions, use your provincial or territorial fire service.</p>')
+        intro = f'<p class="intro">Compare two maps or <a href="#choose">look up one community</a>.</p>{COMMITMENTS}'
+        coverage = (f'<p class="coverage"><b>{period}</b> · {total} communities. Archive checked {h(status["checked"])}. '
+                    'Historical records only. Check your local fire service for current conditions.</p>')
+        _,a,b=config["pairs"][0]
+        compare=comparisons.comparison(data,indexed,config,"./",a,b)
+        for slug,left,right in config["pairs"]:
+            names=h(indexed[left]["name"])+" and "+h(indexed[right]["name"])
+            heading="Wildfire history near "+names
+            description=f"Compare mapped fire records near {names}, {period}. See how close perimeters came and which years appear in each community’s records."
+            panel=comparisons.comparison(data,indexed,config,"../../",left,right)
+            emit(f"compare/{slug}/",heading,description,
+                 f'<h1>{heading}</h1><p>{period} · Historical agency records</p>{COMMITMENTS}{panel}'
+                 +comparisons.guide(indexed,left,right,radius)+source_note(status)
+                 +'<p id="choose"><a href="../../places/">Browse all communities</a></p>')
         emit("", "Historical wildfires near Canadian communities",tool["description"],
-             f'<h1>Fire Footprints</h1>{intro}{coverage}{picker(data,"places/")}{source_note(status)}')
+             f'<h1>Fire Footprints</h1>{intro}{coverage}{compare}{picker(data,"places/")}{source_note(status)}')
         emit("places/", "Canadian wildfire history by community",f"Browse {total} community profiles and compare nearby mapped fires from {period}.",
              f'<a href="../">← Fire Footprints</a><h1>Wildfire history by community</h1>{coverage}{picker(data,"")}{source_note(status)}')
         for p in data["places"]:
@@ -192,8 +205,12 @@ def build(root=ROOT):
                 park_slug, label = PARK_GUIDES[p["slug"]]
                 park_note = (f'<p>Planning a visit? <a href="https://coolcode.ca/parkready/records/{park_slug}/">'
                              f'Check entrances and published notices for {h(label)}</a> in Park Ready.</p>')
+            if p["slug"]=="jasper-ab":
+                park_note='<p><a href="https://coolcode.ca/parkvisits/places/jasper-national-park/">Explore annual visits to Jasper National Park</a>. Attendance uses fiscal years and covers the park as a whole.</p>'
+            other=b if p['slug']==a else a
+            comparison=f'<p><a href="../../?first={p["slug"]}&amp;second={other}#compare">Compare {h(name)} with another community on two maps →</a></p>'
             body = f"""<a href="../">← All communities</a><h1>{h(title)}</h1><p class="intro">{h(description)}</p>{COMMITMENTS}
-{summary}{results(p,data)}<section><h2>How to read this result</h2>
+{summary}{comparison}{results(p,data)}<section><h2>How to read this result</h2>
 <p>Distances run from the federal place-name point to the nearest mapped area, including polygon holes. A fire that surrounds the point has distance zero only if the point falls in the mapped footprint. The point represents one location in the community.</p>
 <p>{agency} Coverage varies by agency, year and fire size. One incident can have several records. An unknown cause can mean the cause was undetermined or the agency supplied no information.
 Prescribed burns can also appear. This historical record cannot establish losses, property exposure or current fire risk.</p></section>

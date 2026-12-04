@@ -18,7 +18,17 @@ class CommunityPages(unittest.TestCase):
     def test_scoped_indexable_routes_and_canonicals(self):
         dist = ROOT / "dist"
         urls = {node.text for node in ET.parse(dist / "sitemap.xml").findall(".//{*}loc")}
-        expected = {BASE + "places/"}
+        expected = {BASE, BASE + "places/"}
+        config=json.loads((ROOT/"config/comparisons.json").read_text())
+        for slug,a,b in config["pairs"]:
+            route="compare/"+slug+"/"
+            expected.add(BASE+route)
+            page=(dist/route/"index.html").read_text()
+            self.assertIn(f'rel="canonical" href="{BASE}{route}"',page)
+            self.assertIn('Across the full archive period',page)
+            for key in (a,b):
+                self.assertIn(f'../../places/{key}/',page)
+                self.assertTrue((dist/"data"/(key+".json")).exists())
         directory = (dist / "places/index.html").read_text()
         for place in self.data["places"]:
             route = f'places/{place["slug"]}/'

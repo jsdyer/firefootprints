@@ -3,7 +3,7 @@
 Explore [historical fire perimeters near Canadian communities](https://coolcode.ca/firefootprints/). Pick a community or province, then filter mapped records by year or reported cause. The [place directory](https://coolcode.ca/firefootprints/places/) and its reports work without JavaScript. Search and filtering run on device. The tool uses CoolCode’s shared aggregate visit counter.
 
 <!-- coolcode:guide -->
-Choose a Canadian community to see which mapped fire perimeters reached within 25 km of its federal place-name point since 2000. Compare the nearest distances, agency cause codes and whole-polygon areas, or filter the footprint diagram by year. Source submissions and size thresholds vary by agency. Missing records cannot establish that no fires occurred. Each place page links its reference point, the national archive and the agency coverage notes.
+Compare Halifax and Upper Tantallon to see how the same mapped fire can appear near two communities. Choose a year, change the distance or highlight a shared perimeter on both maps. Open either community for the individual records and agency causes. Census Lens links lead to the relevant municipalities. Coverage varies by agency and year and includes prescribed burns.
 <!-- /coolcode:guide -->
 
 ## Sources and geography
@@ -14,7 +14,16 @@ Coordinates in `config/places.json` are labelled reference points from the [Cana
 
 Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). BC perimeters are published by the BC Ministry of Forests, Lands and Natural Resource Operations, BC Wildfire Service, under the [Open Government Licence – British Columbia](https://www2.gov.bc.ca/gov/content/data/policy-standards/data-policies/open-data/open-government-licence-bc). Ontario data produced by Natural Resources Canada under licence with the Ontario Ministry of Natural Resources © Queen’s Printer for Ontario, 2025. [Québec open data licence](https://www.donneesquebec.ca/fr/licence/#cc-by).
 
+## Comparing two places
+
+The archive supplies a separate distance for each place. Each map uses the same radius and scale. A click on a year changes both maps while the chart keeps the full period for comparison. No matching row means a gap in this selection. The outlines are simplified and clipped, and very small polygons may be invisible. Two records count as a shared reference only when year, agency, nonempty federal reference and full calculated area agree and that combination is unique on both sides. This conservative match may miss related records.
+
+The browser retrieves a small local file per place and includes the selected public place slugs, year and distance in share links. Each mapped point has a reviewed Census Lens link to a 2021 census subdivision, labelled with the actual census geography. Where both points share one geography, the comparison uses Canada as a reference. These populations cannot measure evacuation, exposure or losses. Jasper also links to park attendance by fiscal year, a separate measure.
+
 ## Expand or customize
+
+Edit `config/comparisons.json` to add a guide as a route slug and two configured community slugs. The first pair opens on the homepage. For a new community, optionally add its reviewed 2021 census subdivision DGUID and published label from Census Lens to the census map. The tool accepts places without a census match. The offline build regenerates the comparison guides, small map files and sitemap.
+
 
 1. Add a name, region abbreviation, federal place ID, latitude, longitude and concise place type from an official CGNDB record to `config/places.json`. The manifest holds the chosen reference points. `config/search.json` sets the start year and search radius. Uniqueness is checked during collection.
 2. Run `sudo apt-get install python3-gdal` on Debian/Ubuntu and `/usr/bin/python3 scripts/refresh.py`. The national ZIP is large. Allow about 4 GB of temporary space. An already downloaded official ZIP can be supplied using `--archive path/to/NFDB_poly.zip`.
