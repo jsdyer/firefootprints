@@ -61,3 +61,33 @@ tr:target{background:#ffe2aa}
 .maps svg{grid-row:3}
 .coverage{font-size:.85rem}
 }
+
+/* A field guide cover, with the archive limits beside the map introduction. */
+header{background:#173c30;border-bottom:3px solid #de753c}
+main{padding-top:1.65rem}
+.mark{float:left;margin:.3rem 1.1rem .45rem 0}
+main>h1,main>a+h1{max-width:32ch;overflow-wrap:anywhere}
+.mast{display:grid;grid-template-columns:minmax(0,2fr) minmax(14rem,1fr);align-items:start;gap:1rem}
+.mast h1{margin:0 0 .4rem;font-size:clamp(2.2rem,5vw,3.9rem)}
+.mast .intro{font-size:1.12rem}
+.coverage{background:#f5ebda;color:#473e30;font-size:.92rem;margin:.35rem 0 1rem}
+.compare,.index{clear:both}
+#controls,.filters:not(#controls){background:#e6ecdd;padding:.85rem;border-block:1px solid #b8c5ae}
+.filters>*,.filters select{min-width:0;max-width:100%}
+#fire{margin:0}
+.maps article{border-bottom:1px solid var(--line)}
+.maps h3 a{color:var(--colour)}
+.maps svg{background:radial-gradient(circle closest-side,#e8eddf 95%,transparent 96%)}
+.place-list a:hover{background:#edf0e3}
+@media(min-width:50rem){
+ #controls{display:grid;grid-template-columns:2fr 2fr 1fr 1fr}
+ #controls select{width:100%}
+}
+@media(max-width:49rem){
+ .mast{display:block}
+ .mark{width:3rem;height:3rem;margin:.1rem .65rem .3rem 0}
+ .mast h1,main>h1{font-size:clamp(1.85rem,7vw,2.65rem);min-height:3rem;display:flex;align-items:center}
+ .mast .intro{clear:both;font-size:1rem}
+ .coverage{font-size:.85rem}
+ #controls{padding:.6rem}
+}

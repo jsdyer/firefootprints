@@ -123,6 +123,7 @@ def results(place, data):
     return f"""<section><h2>Mapped fire records</h2>
 <div id="filters" class="filters" hidden><div><label for="year">Year</label><select id="year"><option value="">All years</option>{options(years)}</select></div>
 <div><label for="cause">Reported cause</label><select id="cause"><option value="">All causes</option>{options(values)}</select></div>
+<div><label for="fire">Fire name or reference</label><input id="fire" type="search" autocomplete="off"></div>
 <button type="button" id="reset">Clear filters</button></div>
 <p id="count" role="status">{len(records)} mapped records, nearest first.</p>
 <figure><svg viewBox="{-units} {-units} {units*2} {units*2}" role="img" aria-labelledby="plot-title">
@@ -168,7 +169,7 @@ def build(root=ROOT):
         start, end, radius = data["startYear"], data["endYear"], data["radiusKm"]
         period = f"{start}–{end}"
         total = len(data["places"])
-        intro = f'<p class="intro">Compare two maps or <a href="#choose">look up one community</a>.</p>{COMMITMENTS}'
+        intro = f'<p class="intro">Compare historical wildfire maps or <a href="#choose">look up one community</a>.</p>{COMMITMENTS}'
         coverage = (f'<p class="coverage"><b>{period}</b> · {total} communities. Archive checked {h(status["checked"])}. '
                     'Historical records only. Check your local fire service for current conditions.</p>')
         _,a,b=config["pairs"][0]
@@ -183,7 +184,7 @@ def build(root=ROOT):
                  +comparisons.guide(indexed,left,right,radius)+source_note(status)
                  +'<p id="choose"><a href="../../places/">Browse all communities</a></p>')
         emit("", "Historical wildfires near Canadian communities",tool["description"],
-             f'<h1>Fire Footprints</h1>{intro}{coverage}{compare}{picker(data,"places/")}{source_note(status)}')
+             f'<div class="mast"><div><h1>Fire Footprints</h1>{intro}</div>{coverage}</div>{compare}{picker(data,"places/")}{source_note(status)}')
         emit("places/", "Canadian wildfire history by community",f"Browse {total} community profiles and compare nearby mapped fires from {period}.",
              f'<a href="../">← Fire Footprints</a><h1>Wildfire history by community</h1>{coverage}{picker(data,"")}{source_note(status)}')
         for p in data["places"]:

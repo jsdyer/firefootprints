@@ -1,9 +1,9 @@
 # Fire Footprints
 
-Explore [historical fire perimeters near Canadian communities](https://coolcode.ca/firefootprints/). Pick a community or province, then filter mapped records by year or reported cause. The [place directory](https://coolcode.ca/firefootprints/places/) and its reports work without JavaScript. Search and filtering run on device. The tool uses CoolCode’s shared aggregate visit counter.
+Explore [historical fire perimeters near Canadian communities](https://coolcode.ca/firefootprints/). Pick a community or province, then filter mapped records by year, reported cause, fire name or reference. The [place directory](https://coolcode.ca/firefootprints/places/) and its reports work without JavaScript. Search and filtering run on device. The tool uses CoolCode’s shared aggregate visit counter.
 
 <!-- coolcode:guide -->
-Compare Halifax and Upper Tantallon to see how the same mapped fire can appear near two communities. Choose a year, change the distance or highlight a shared perimeter on both maps. Open either community for the individual records and agency causes. Census Lens links lead to the relevant municipalities. Coverage varies by agency and year and includes prescribed burns.
+Compare Halifax and Upper Tantallon to see how the same mapped fire can appear near two communities. Choose a year, change the distance or highlight a shared perimeter on both maps. Open either community to search by fire name or agency reference. The map and table narrow together. Census Lens links lead to the relevant municipalities. Coverage varies by agency and year and includes prescribed burns.
 <!-- /coolcode:guide -->
 
 ## Sources and geography

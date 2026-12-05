@@ -49,6 +49,15 @@ def main():
                 page.screenshot(path=str(screenshots/"mobile.png"))
                 page.locator("[data-place]:visible a").click()
                 assert "jasper-ab" in page.url
+                fire = page.get_by_label("Fire name or reference")
+                name = page.locator("tr[data-year] td:first-child").first.inner_text().splitlines()[1]
+                fire.fill("no-such-reference")
+                assert page.locator("tr[data-year]:visible").count()==0
+                assert page.locator("[data-shape]:visible").count()==0
+                fire.fill(name)
+                assert page.locator("tr[data-year]:visible").count()>0
+                page.locator("#reset").click()
+                assert not fire.input_value()
                 year = page.locator("#year option").nth(1).get_attribute("value") or page.locator("#year option").nth(1).inner_text()
                 page.get_by_label("Year",exact=True).select_option(label=year)
                 rows = page.locator("tr[data-year]:visible")
