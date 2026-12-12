@@ -1,0 +1,42 @@
+{
+  "checked": "2026-12-12T08:26:38+00:00",
+  "product": "VIIRS_NOAA20_NRT",
+  "days": [
+    {
+      "date": "2026-12-05",
+      "count": 38999,
+      "sha256": "5cd89858043fefecad85177830a6965112e53bf43e617e8cc5355110b2eb6474"
+    },
+    {
+      "date": "2026-12-06",
+      "count": 35731,
+      "sha256": "9a31b3f17022b4579e53c724afaf863ece4afb98bdf25434efdf4c1f73f88fee"
+    },
+    {
+      "date": "2026-12-07",
+      "count": 43986,
+      "sha256": "31bffc35a0fb4080b2dc3d1b7abc462328c8affc3cdfbec7e27767e2662780bf"
+    },
+    {
+      "date": "2026-12-08",
+      "count": 56003,
+      "sha256": "64d422bf65a2ff4ce248bf873f600fc2fb150c24f9c48ef905643e353cd14e53"
+    },
+    {
+      "date": "2026-12-09",
+      "count": 50569,
+      "sha256": "14e469c3f1da0a867ac12588d7d0d4edf06dbdd179cc62235615ef1af1751f36"
+    },
+    {
+      "date": "2026-12-10",
+      "count": 52216,
+      "sha256": "e6f5ca56c79e7c2fd92bb2a2e0f2604756cab7329a894a4fe646fb0c1fb191af"
+    },
+    {
+      "date": "2026-12-11",
+      "count": 41913,
+      "sha256": "7224115365da8a74fe9c0fd6bd1f459ab3a843f5a9937b7e09e8228ac4641b0f"
+    }
+  ],
+  "count": 319417
+}
