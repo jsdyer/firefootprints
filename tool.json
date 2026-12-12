@@ -1,7 +1,7 @@
 {
   "id": "firefootprints",
   "title": "Fire Footprints",
-  "description": "Compare historical Canadian wildfire maps side by side. Choose a year and distance to see which fire perimeters came closest to two communities.",
+  "description": "Compare historical wildfire perimeters near Canadian communities or replay recent satellite heat detections around any point worldwide.",
   "category": "places",
   "tags": [
     "wildfire history",
@@ -16,7 +16,12 @@
     "Fort McMurray",
     "Upper Tantallon",
     "Kelowna",
-    "Halifax"
+    "Halifax",
+    "NASA FIRMS",
+    "satellite hotspots",
+    "NOAA-20",
+    "VIIRS",
+    "thermal anomalies"
   ],
   "icon": "map-pin",
   "url": "/firefootprints/",
@@ -25,8 +30,8 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Natural Resources Canada’s Canadian National Fire Database supplies fire perimeters and agency cause codes. Federal geographical names supply the community reference points.",
-    "cadence": "Monthly",
+    "detail": "Natural Resources Canada’s Canadian National Fire Database supplies fire perimeters and agency cause codes. Federal geographical names supply the community reference points. NASA LANCE FIRMS provides daily NOAA-20 VIIRS hotspot detections worldwide. GeoNames and Natural Earth supply place names and map outlines.",
+    "cadence": "Daily satellite checks and monthly Canadian archive checks",
     "probes": [
       {
         "label": "Archive checked",
@@ -39,6 +44,19 @@
             "count"
           ],
           "unit": "mapped fire records"
+        }
+      },
+      {
+        "label": "Satellite detections checked",
+        "url": "https://coolcode.ca/firefootprints/data/firms/status.json",
+        "path": [
+          "checked"
+        ],
+        "count_at": {
+          "path": [
+            "count"
+          ],
+          "unit": "satellite detections"
         }
       }
     ]

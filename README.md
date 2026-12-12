@@ -4,6 +4,7 @@ Explore [historical fire perimeters near Canadian communities](https://coolcode.
 
 <!-- coolcode:guide -->
 Compare Halifax and Upper Tantallon to see how the same mapped fire can appear near two communities. Choose a year, change the distance or highlight a shared perimeter on both maps. Open either community to search by fire name or agency reference. The map and table narrow together. Census Lens links lead to the relevant municipalities. Coverage varies by agency and year and includes prescribed burns.
+Open Satellite hotspots for a separate worldwide map. Pick any town or coordinates, try a daytime or nighttime pass and play the daily counts. Click a pixel location to inspect nearby readings or download the filtered CSV. Repeated detections may come from one heat source. This map must never guide emergency decisions.
 <!-- /coolcode:guide -->
 
 ## Sources and geography
@@ -19,6 +20,16 @@ Contains information licensed under the [Open Government Licence – Canada](htt
 The archive supplies a separate distance for each place. Each map uses the same radius and scale. A click on a year changes both maps while the chart keeps the full period for comparison. No matching row means a gap in this selection. The outlines are simplified and clipped, and very small polygons may be invisible. Two records count as a shared reference only when year, agency, nonempty federal reference and full calculated area agree and that combination is unique on both sides. This conservative match may miss related records.
 
 The browser retrieves a small local file per place and includes the selected public place slugs, year and distance in share links. Each mapped point has a reviewed Census Lens link to a 2021 census subdivision, labelled with the actual census geography. Where both points share one geography, the comparison uses Canada as a reference. These populations cannot measure evacuation, exposure or losses. Jasper also links to park attendance by fiscal year, a separate measure.
+
+## Explore satellite detections
+
+Open the [world map](https://coolcode.ca/firefootprints/hotspots/) or [start near Langley](https://coolcode.ca/firefootprints/hotspots/?lat=49.10107&lon=-122.65883&km=250). Try the day and night filters, compare dates, play the week or inspect individual pixels and download the filtered CSV. A detection is a thermal anomaly. Industrial heat, multiple passes, clouds and sensor coverage complicate interpretation. Use official local sources for emergency information.
+
+The **Update NASA satellite detections** workflow runs daily at 08:17 UTC and can also be run from Actions on main. Only the collection step uses the GitHub Actions repository secret `FIRMS_MAP_KEY`. Never include the request URL in a log or public file. The [NASA LANCE FIRMS Area API](https://firms.modaps.eosdis.nasa.gov/api/area/) provides preliminary worldwide VIIRS NOAA-20 observations for completed UTC dates. The browser reads the last seven days from the site. Change `days` in `config/hotspots.json` for a different window of 1 to 31 days, balancing page size and mobile memory. Collection validates timestamps, coverage and numerical ranges. Failed checks leave the last saved copy in place. A separate job checks and saves the files, then triggers Pages. Git history retains previous editions.
+
+[Daily counts, check time and digests](https://coolcode.ca/firefootprints/data/firms/status.json) describe one binary file per date. Each 15-byte record uses little-endian `<iiHBI`. The signed coordinates are latitude and longitude times 100,000. The other fields are minutes since UTC midnight, a flag (low 0, nominal 1, high 2, plus 4 for night) and fire radiative power in hundredths of a megawatt.
+
+For optional index updates, install pyshp, download [cities15000.zip](https://download.geonames.org/export/dump/cities15000.zip), [admin1CodesASCII.txt](https://download.geonames.org/export/dump/admin1CodesASCII.txt) and [ne_50m_admin_0_countries.zip](https://naturalearth.s3.amazonaws.com/50m_cultural/ne_50m_admin_0_countries.zip). Run `python3 scripts/reference_map.py cities15000.zip admin1CodesASCII.txt ne_50m_admin_0_countries.zip`. The map combines [GeoNames](https://www.geonames.org/export/) towns (CC BY 4.0), Natural Earth public domain outlines and Canadian reference places.
 
 ## Expand or customize
 

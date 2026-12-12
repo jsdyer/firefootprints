@@ -159,6 +159,9 @@ def build(root=ROOT):
             directory.mkdir(parents=True, exist_ok=True)
             prefix = "../" * len(Path(route).parts) or "./"
             rendered = template.replace("{{TITLE}}",h(title)).replace("{{DESCRIPTION}}",h(description)).replace("{{PREFIX}}",prefix).replace("{{BODY}}",body)
+            world = route=="hotspots/"
+            active = 'aria-current="page"'
+            rendered = rendered.replace("{{HOTSPOTS}}",active if world else "").replace("{{HISTORICAL}}","" if world else active)
             page_tool = dict(tool, title=title, description=description, url=tool["url"]+route)
             rendered = add_search_metadata(rendered,page_tool,category="ReferenceApplication")
             if not indexable:
@@ -166,6 +169,20 @@ def build(root=ROOT):
             (directory/"index.html").write_text(rendered,encoding="utf-8")
             if route and indexable:
                 search_urls.append(BASE+route)
+        sat = json.loads((stage/"data/firms/status.json").read_text())
+        dates = [day["date"] for day in sat["days"]]
+        if not dates or any(not re.fullmatch(r'\d{4}-\d{2}-\d{2}',day) for day in dates):
+            raise ValueError("Malformed satellite dates")
+        for entry in sat["days"]:
+            if (stage/"data/firms"/(entry["date"]+".bin")).stat().st_size!=entry["count"]*15:
+                raise ValueError("Satellite observations do not match published count")
+        summary = ''.join(f'<li>{row["date"]} · {row["count"]:,} pixels</li>' for row in sat["days"])
+        towns = [[p["name"]+", "+p["region"]+", CA",p["lat"],p["lon"],"",p["slug"]] for p in data["places"]]
+        (stage/"data/communities.json").write_text(json.dumps(towns,ensure_ascii=False))
+        html = (root/"scripts/hotspots.html").read_text().replace("{{COMMITMENTS}}",COMMITMENTS)
+        html = html.replace("{{COUNTS}}",summary).replace("{{CHECKED}}",h(sat["checked"]))
+        emit("hotspots/","Explore satellite hotspots worldwide","Search by town or coordinates and replay recent NASA FIRMS heat detections from NOAA-20. Compare day and night passes and download filtered observations.",
+             html.replace("{{DATES}}",dates[0]+" to "+dates[-1]))
         start, end, radius = data["startYear"], data["endYear"], data["radiusKm"]
         period = f"{start}–{end}"
         total = len(data["places"])
@@ -211,7 +228,7 @@ def build(root=ROOT):
             other=b if p['slug']==a else a
             comparison=f'<p><a href="../../?first={p["slug"]}&amp;second={other}#compare">Compare {h(name)} with another community on two maps →</a></p>'
             body = f"""<a href="../">← All communities</a><h1>{h(title)}</h1><p class="intro">{h(description)}</p>{COMMITMENTS}
-{summary}{comparison}{results(p,data)}<section><h2>How to read this result</h2>
+{summary}{comparison}<p><a href="../../hotspots/?lat={p['lat']}&amp;lon={p['lon']}&amp;km=100">See recent satellite detections around {h(name)}</a></p>{results(p,data)}<section><h2>How to read this result</h2>
 <p>Distances run from the federal place-name point to the nearest mapped area, including polygon holes. A fire that surrounds the point has distance zero only if the point falls in the mapped footprint. The point represents one location in the community.</p>
 <p>{agency} Coverage varies by agency, year and fire size. One incident can have several records. An unknown cause can mean the cause was undetermined or the agency supplied no information.
 Prescribed burns can also appear. This historical record cannot establish losses, property exposure or current fire risk.</p></section>

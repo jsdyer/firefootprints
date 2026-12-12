@@ -18,7 +18,11 @@ class CommunityPages(unittest.TestCase):
     def test_scoped_indexable_routes_and_canonicals(self):
         dist = ROOT / "dist"
         urls = {node.text for node in ET.parse(dist / "sitemap.xml").findall(".//{*}loc")}
-        expected = {BASE, BASE + "places/"}
+        expected = {BASE, BASE + "places/", BASE + "hotspots/"}
+        sat=(dist/"hotspots/index.html").read_text()
+        self.assertIn('href="../hotspots/" aria-current="page"', sat)
+        self.assertIn('VIIRS_NOAA20_NRT',sat)
+        self.assertNotIn('{{',sat)
         config=json.loads((ROOT/"config/comparisons.json").read_text())
         for slug,a,b in config["pairs"]:
             route="compare/"+slug+"/"

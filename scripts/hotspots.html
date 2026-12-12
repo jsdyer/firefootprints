@@ -1,0 +1,50 @@
+<div class="mast"><div><h1>Satellite hotspots</h1>
+<p class="intro">Where did the satellite detect unusual heat? Pick a place or click the map to follow a week of NOAA-20 passes.</p>
+{{COMMITMENTS}}</div>
+<p class="coverage"><b>{{DATES}} UTC</b> · Updated daily<br>For exploration only. Never use this map for emergency decisions. Clouds can hide heat, and some sources are industrial.</p></div>
+<section id="hotspots" aria-label="Explore satellite detections">
+<p id="waiting" role="status">Loading the latest saved observations…</p>
+<noscript><p>Enable JavaScript to explore the map. The daily worldwide totals below are also available without it.</p></noscript>
+<div id="explorer" hidden>
+<div class="placeBar">
+<form id="find"><label for="town">Town or coordinates</label>
+<div><input id="town" type="search" placeholder="Langley or 49.1, -122.6" autocomplete="off"><button>Find</button></div>
+<div id="suggestions" aria-live="polite" hidden></div></form>
+<label>Radius (km)<select id="range"><option>10</option><option>25</option><option>50</option><option>100</option><option>250</option><option>500</option><option>1000</option></select></label>
+<label>Overpass<select id="light"><option value="all">Day + night</option><option value="day">Day only</option><option value="night">Night only</option></select></label>
+<label>Confidence<select id="confidence"><option value="0">All levels</option><option value="1">Nominal or high</option><option value="2">High only</option></select></label>
+</div>
+<div class="exploreButtons"><button id="world">Whole world</button><button id="surprise">Surprise me</button><button id="peak">Most intense pixel</button><button id="nearest" hidden>Nearest detection</button></div>
+<div class="frame">
+<div class="visual">
+<div class="mapbar"><strong id="focus"></strong><span id="day"></span></div>
+<canvas id="heatmap" width="1440" height="720" aria-label="Satellite hotspots. Use town search or enter coordinates for a keyboard alternative."></canvas>
+<div class="legend"><span>Day</span><span>Night</span><small>One dot per pixel. Dots may overlap.</small></div>
+<p id="mapHelp"></p>
+</div>
+<div class="week">
+<h2 id="weekly">Detections by day</h2>
+<p id="today" role="status"></p>
+<div id="days" role="group" aria-labelledby="weekly"></div>
+<div class="stepper"><button id="backDay" aria-label="Previous day">←</button><button id="play">Play week</button><button id="nextDay" aria-label="Next day">→</button></div>
+<small>UTC dates · Select a bar to change the map.</small>
+</div></div>
+<p id="interpretation"></p><p id="past"></p>
+<div class="exploreButtons"><a id="share">Link to this view</a><a id="nasa" rel="noreferrer">Open NASA FIRMS</a><button id="download">Save filtered CSV</button></div>
+<details id="records"><summary>Inspect individual detections</summary>
+<p>Select coordinates to centre the map on that reading. Times are UTC. Fire radiative power (MW) estimates the rate of energy emitted by heat within a pixel.</p>
+<label>Order by <select id="order"><option value="power">Highest radiative power</option><option value="latest">Latest time</option><option id="distOption" value="distance">Closest to centre</option></select></label>
+<div class="table-scroll"><table><caption id="edition"></caption><thead><tr><th>Latitude, longitude</th><th>UTC</th><th>Pass</th><th>Confidence</th><th>Power (MW)</th><th>Distance</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="stepper"><button id="previous">Previous</button><span id="pages"></span><button id="more">Next</button></div></details>
+</div>
+<details class="sources"><summary>What counts as a detection?</summary>
+<p>Each observation is a pixel flagged by the VIIRS instrument aboard NOAA-20. A pixel is roughly 375 m across directly beneath the satellite. One fire can produce many pixels or appear in several passes. A pixel can also contain a gas flare, volcanic heat or a controlled burn. These counts cannot tell you how many fires occurred, how much land burned or whether a place is safe.</p>
+<p>We use one satellite so overlapping satellite products do not inflate the counts. Day and night are the satellite’s local illumination flags. The confidence filter uses the product’s low, nominal and high classes. The highest power belongs to a single observation. It cannot establish a fire’s size or danger.</p>
+<p><a href="https://firms.modaps.eosdis.nasa.gov/">NASA LANCE FIRMS</a> · <a href="https://firms.modaps.eosdis.nasa.gov/api/area/">Area API</a> · <a href="https://www.earthdata.nasa.gov/s3fs-public/2024-07/VIIRS_C2_AF-375m_User_Guide_1.0.pdf">VIIRS product guide</a>. The daily job reads the previous UTC day from <code>VIIRS_NOAA20_NRT</code>, area <code>world</code>. NASA may revise its preliminary observations. Reproduce a total by counting the CSV rows for that UTC day after applying your selected filters. Distance uses a spherical Earth and the pixel centre.</p>
+<p>We acknowledge the use of data from NASA’s Fire Information for Resource Management System (FIRMS), part of NASA’s Earth Observing System Data and Information System (EOSDIS).</p>
+<p>Search and calculations stay in your browser. A shared link includes the centre coordinates, radius, date and filters. Only share public locations. Opening NASA’s map sends your view to NASA. NASA may display additional sensors.</p>
+<p>Place names and coordinates adapted from <a href="https://www.geonames.org/export/">GeoNames</a> (cities15000, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and <a href="https://toponymes.rncan.gc.ca/search-place-names/search">Canadian Geographical Names Database</a> (<a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>). Background outlines from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Boundaries and place labels are approximate.</p>
+</details>
+<details><summary>Worldwide totals and source dates</summary><p>NASA FIRMS, all levels and overpasses. Collection checked <time>{{CHECKED}}</time>.</p>
+<ul>{{COUNTS}}</ul><a href="../data/firms/status.json">Download daily counts and file digests</a></details></section>
+<script type="module" src="../hotspots.mjs"></script>
