@@ -1,12 +1,7 @@
 {
-  "checked": "2026-12-14T10:20:49+00:00",
+  "checked": "2026-12-15T05:15:00+00:00",
   "product": "VIIRS_NOAA20_NRT",
   "days": [
-    {
-      "date": "2026-12-07",
-      "count": 43986,
-      "sha256": "31bffc35a0fb4080b2dc3d1b7abc462328c8affc3cdfbec7e27767e2662780bf"
-    },
     {
       "date": "2026-12-08",
       "count": 56003,
@@ -36,7 +31,12 @@
       "date": "2026-12-13",
       "count": 45522,
       "sha256": "b3b88241e983a85173d8224957931c3e3f35873ae6b9d0fc05a3f1e0c4acb9d3"
+    },
+    {
+      "date": "2026-12-14",
+      "count": 57534,
+      "sha256": "19a8d0b489d64e8bd718eec0b38cd612f4deb9bd452702eecc368bb8dc990d85"
     }
   ],
-  "count": 340754
+  "count": 354302
 }
