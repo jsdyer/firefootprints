@@ -1,0 +1,64 @@
+<div id="evac">
+<div class="lead">
+<div><p class="micro">From summer 2017 · British Columbia</p><h1>Fire evacuation history</h1>
+<p class="intro">How many days did an order or alert cover this point? Pick a place and follow the dates through to all clear.</p>
+{{COMMITMENTS}}</div>
+<p class="coverage"><b>For historical use only.</b> This archive omits active notices. Check <a href="https://www.emergencyinfobc.gov.bc.ca/">EmergencyInfoBC</a> and your local authority for current instructions.</p></div>
+<div class="finder">
+<form id="ev-search" role="search">
+<label for="ev-query">B.C. place name or latitude, longitude</label>
+<div class="searchline"><input id="ev-query" type="search" placeholder="Fort Nelson or 58.81, -122.70" autocomplete="off" required><button type="submit">Look up</button></div>
+<div id="ev-list" hidden></div>
+</form>
+<label for="ev-capture">Saved edition <select id="ev-capture" disabled></select></label>
+</div>
+<div id="ev-examples"></div>
+<p id="ev-message" role="status">Loading the saved archive…</p>
+<noscript>Enable JavaScript for the map and date comparisons.</noscript>
+<div id="ev-result" hidden>
+<div class="readout" aria-live="polite">
+<div><h2 id="ev-name"></h2><small id="ev-point"></small><p id="ev-label"></p></div>
+<div class="metric"><b id="ev-orders"></b>Order days</div>
+<div class="metric"><b id="ev-alerts"></b>Alert-only days</div>
+</div>
+<div id="ev-actions">
+<label>Show <select id="ev-focus"></select></label>
+<label id="ev-long-label" hidden><input type="checkbox" id="ev-long"> Include spans over 366 days</label>
+<button id="ev-csv" type="button">Dates CSV ↓</button>
+<a id="ev-link">Link to this view</a>
+</div>
+<p id="ev-warning" hidden></p>
+<div class="spread">
+<section class="chronology">
+<h3>Days under each status</h3>
+<div class="keys"><span>Order</span><span>Alert only</span></div>
+<div id="ev-strip"></div><div id="ev-runs"></div>
+<p class="note" id="ev-explain"></p>
+<div id="ev-calendar">
+<div class="cal-control"><button id="ev-previous" aria-label="Previous recorded month">←</button><select id="ev-month" aria-label="Recorded month"></select><button id="ev-next" aria-label="Next recorded month">→</button></div>
+<div id="ev-dates"></div>
+<p class="note">Select a date to inspect it. Underlined dates mark recorded changes. Only months with a recorded date or counted days appear.</p>
+<p id="ev-day" aria-live="polite"></p></div>
+</section>
+<figure id="ev-figure">
+<h3>Recorded area</h3>
+<div id="ev-map"></div><figcaption id="ev-caption"></figcaption>
+</figure>
+</div>
+<div id="ev-records"><h2>Follow the dates</h2>
+<p class="note">The issuing authority can change the area over time. Each entry below covers this point. Select an entry to inspect its footprint and dates.</p><div id="ev-cards"></div></div>
+</div>
+<section class="method">
+<h2>Reading this archive</h2>
+<p id="ev-tally">{{TOTALS}}</p>
+<p>Each place is one named reference point. A match shows where the province mapped a rescinded fire notice. It cannot tell how many people left, how long anyone stayed away or what happened on another street. Missing coverage is possible.</p>
+<details><summary>How the day counts work</summary>
+<p>We reconstruct intervals from the recorded start and reinstatement dates. A status begins on its start date and ends before the next change or all clear. A July 10 order lifted July 12 counts as two days. The source gives dates without times, so these are estimates of elapsed calendar days.</p>
+<p>Overlapping areas count once per day. An order outranks an alert, including when both start on the same date. Tactical evacuation dates are separate. An uncertain gap between two starts of the same type adds no days. If dates run backwards or start fields are missing, the record stays visible without a duration. Spans over 366 days require an explicit opt-in because a wrong year can add hundreds of days.</p>
+<p>The map uses the archived polygons with holes and separate pieces intact. Points on edges count as covered. Approximate boundaries and the precision of your coordinates matter. Records with identical displayed attributes and geometry share a single entry. All provincial record IDs remain visible.</p></details>
+<details><summary>Data sources, download and privacy</summary>
+<p><a href="https://catalogue.data.gov.bc.ca/dataset/historical-orders-and-alerts">Historical Orders and Alerts</a>, Province of British Columbia. This view selects records labelled Fire and All Clear. Provincial updates can lag local decisions. <a href="https://natural-resources.canada.ca/maps-tools-publications/maps/geographical-names-canada/download-geographical-names-data">Natural Resources Canada</a> supplies B.C. populated place points. <a href="../data/evacuations/index.json">View the archive index</a>.</p>
+<p>Search runs on this device. The browser requests saved geometry files from CoolCode for the selected area. It does not submit your coordinates or search text. Named-place links contain a public place ID and edition. An exported CSV includes the selected coordinates. The site uses a shared aggregate counter.</p>
+<p>Contains information licensed under the <a href="https://www2.gov.bc.ca/gov/content/data/policy-standards/data-policies/open-data/open-government-licence-bc">Open Government Licence – British Columbia</a> and the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.</p></details>
+</section></div>
+<script type="module" src="../evacuations.mjs"></script>

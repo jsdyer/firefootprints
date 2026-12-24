@@ -18,7 +18,12 @@ class CommunityPages(unittest.TestCase):
     def test_scoped_indexable_routes_and_canonicals(self):
         dist = ROOT / "dist"
         urls = {node.text for node in ET.parse(dist / "sitemap.xml").findall(".//{*}loc")}
-        expected = {BASE, BASE + "places/", BASE + "hotspots/"}
+        expected = {BASE, BASE + "places/", BASE + "hotspots/", BASE + "evacuations/"}
+        regional=(dist/"evacuations/index.html").read_text()
+        self.assertIn('href="../evacuations/" aria-current="page"',regional)
+        self.assertIn("EmergencyInfoBC",regional)
+        self.assertNotIn("{{",regional)
+        self.assertIn("../../evacuations/#place=JDIGT",(dist/"places/fort-nelson-bc/index.html").read_text())
         sat=(dist/"hotspots/index.html").read_text()
         self.assertIn('href="../hotspots/" aria-current="page"', sat)
         self.assertIn('VIIRS_NOAA20_NRT',sat)

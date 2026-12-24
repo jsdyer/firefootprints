@@ -169,3 +169,8 @@ main>h1,main>a+h1{max-width:32ch;overflow-wrap:anywhere}
  #hotspots .week{padding:.4rem}
  #hotspots h2{font-size:1.35rem}
 }
+
+@media(max-width:30rem){
+ .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.15rem}
+ .modes a{font-size:.8rem;padding:.5rem .2rem;overflow-wrap:anywhere}
+}

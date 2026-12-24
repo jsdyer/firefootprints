@@ -1,0 +1,7 @@
+{
+  "polygons": "https://openmaps.gov.bc.ca/geo/pub/WHSE_HUMAN_CULTURAL_ECONOMIC.EMRG_ORDER_ALERT_AREAS_HIST_SP/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=pub:WHSE_HUMAN_CULTURAL_ECONOMIC.EMRG_ORDER_ALERT_AREAS_HIST_SP&outputFormat=json&srsName=EPSG:4326",
+  "places": "https://ftp.maps.canada.ca/pub/nrcan_rncan/vector/geobase_cgn_toponyme/prov_csv_eng/cgn_bc_csv_eng.zip",
+  "place_categories": ["Populated Place"],
+  "examples": ["JDIGT", "JBDIU", "JBTMB", "JBXJN", "JCLLT", "JCBMZ"],
+  "minimum_fraction": 0.9
+}

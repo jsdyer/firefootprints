@@ -1,7 +1,7 @@
 {
   "id": "firefootprints",
   "title": "Fire Footprints",
-  "description": "Compare historical wildfire perimeters near Canadian communities or replay recent satellite heat detections around any point worldwide.",
+  "description": "Compare Canadian fire perimeters, trace past B.C. fire evacuation orders and alerts, or replay recent satellite heat detections worldwide.",
   "category": "places",
   "tags": [
     "wildfire history",
@@ -21,7 +21,14 @@
     "satellite hotspots",
     "NOAA-20",
     "VIIRS",
-    "thermal anomalies"
+    "thermal anomalies",
+    "evacuation orders",
+    "evacuation alerts",
+    "all clear",
+    "British Columbia",
+    "evacuation history",
+    "Fort Nelson",
+    "Williams Lake"
   ],
   "icon": "map-pin",
   "url": "/firefootprints/",
@@ -30,8 +37,8 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Natural Resources Canada’s Canadian National Fire Database supplies fire perimeters and agency cause codes. Federal geographical names supply the community reference points. NASA LANCE FIRMS provides daily NOAA-20 VIIRS hotspot detections worldwide. GeoNames and Natural Earth supply place names and map outlines.",
-    "cadence": "Daily satellite checks and monthly Canadian archive checks",
+    "detail": "Natural Resources Canada supplies fire perimeters and place points. B.C. publishes rescinded evacuation areas. NASA FIRMS provides satellite hotspots, with GeoNames and Natural Earth for map context.",
+    "cadence": "Daily satellite checks, weekly B.C. evacuation checks and monthly Canadian perimeter checks",
     "probes": [
       {
         "label": "Archive checked",
@@ -57,6 +64,19 @@
             "count"
           ],
           "unit": "satellite detections"
+        }
+      },
+      {
+        "label": "Evacuation archive checked",
+        "url": "https://coolcode.ca/firefootprints/data/evacuations/index.json",
+        "path": [
+          "checked_at"
+        ],
+        "count_at": {
+          "path": [
+            "count"
+          ],
+          "unit": "fire records"
         }
       }
     ]

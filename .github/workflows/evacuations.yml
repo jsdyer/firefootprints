@@ -1,0 +1,54 @@
+name: Check B.C. historical fire evacuations
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '29 16 * * 2'
+permissions:
+  contents: read
+concurrency:
+  group: check-bc-evacuation-history
+  cancel-in-progress: false
+jobs:
+  capture:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Collect public source evidence
+        run: python3 scripts/evacuations.py
+      - name: Verify point histories and build the pages
+        run: |
+          node --test tests/*.test.mjs
+          python3 -m unittest discover -s tests -v
+          python3 scripts/build.py
+      - name: Publish a validated evacuation check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- web/data/evacuations/
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Save B.C. evacuation histories and point coverage'
+            git fetch --no-tags origin main
+            if ! git diff --quiet HEAD^ FETCH_HEAD -- scripts config tests .github web/data/evacuations web/evacuation-model.mjs; then
+              echo 'Recheck against the updated collector before publishing.'
+              exit 1
+            fi
+            git rebase FETCH_HEAD
+            git push origin HEAD:main
+          fi
+          gh workflow run pages.yml --ref main

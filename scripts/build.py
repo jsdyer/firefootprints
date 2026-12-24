@@ -8,6 +8,7 @@ import tempfile
 from xml.etree import ElementTree as ET
 
 import comparisons
+import evacuations
 from search_metadata import add_search_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -160,8 +161,11 @@ def build(root=ROOT):
             prefix = "../" * len(Path(route).parts) or "./"
             rendered = template.replace("{{TITLE}}",h(title)).replace("{{DESCRIPTION}}",h(description)).replace("{{PREFIX}}",prefix).replace("{{BODY}}",body)
             world = route=="hotspots/"
+            regional = route=="evacuations/"
+            if regional:
+                rendered=rendered.replace('</head>','<link rel="stylesheet" href="../evacuations.css">\n</head>')
             active = 'aria-current="page"'
-            rendered = rendered.replace("{{HOTSPOTS}}",active if world else "").replace("{{HISTORICAL}}","" if world else active)
+            rendered = rendered.replace("{{HOTSPOTS}}",active if world else "").replace("{{EVACS}}",active if regional else "").replace("{{HISTORICAL}}","" if world or regional else active)
             page_tool = dict(tool, title=title, description=description, url=tool["url"]+route)
             rendered = add_search_metadata(rendered,page_tool,category="ReferenceApplication")
             if not indexable:
@@ -169,6 +173,15 @@ def build(root=ROOT):
             (directory/"index.html").write_text(rendered,encoding="utf-8")
             if route and indexable:
                 search_urls.append(BASE+route)
+        evac_dir=stage/"data/evacuations"
+        archive=json.loads((evac_dir/"index.json").read_bytes())
+        evacuations.validate(evac_dir,archive)
+        totals=(f'B.C. records begin in summer 2017. The latest saved edition includes {archive["count"]:,} fire records, '
+                f'with all-clear dates through {archive["latest_clear"]}. Checked {archive["checked_at"][:10]}.')
+        regional=(root/"scripts/evacuations.html").read_text().replace("{{COMMITMENTS}}",COMMITMENTS)
+        emit("evacuations/","Compare past B.C. fire evacuation order and alert dates by place",
+             "Look up a B.C. reference point or coordinates to check historical fire evacuation dates, compare orders with alerts and inspect archived areas.",
+             regional.replace("{{TOTALS}}",h(totals)))
         sat = json.loads((stage/"data/firms/status.json").read_text())
         dates = [day["date"] for day in sat["days"]]
         if not dates or any(not re.fullmatch(r'\d{4}-\d{2}-\d{2}',day) for day in dates):
@@ -204,6 +217,7 @@ def build(root=ROOT):
              f'<div class="mast"><div><h1>Fire Footprints</h1>{intro}</div>{coverage}</div>{compare}{picker(data,"places/")}{source_note(status)}')
         emit("places/", "Canadian wildfire history by community",f"Browse {total} community profiles and compare nearby mapped fires from {period}.",
              f'<a href="../">← Fire Footprints</a><h1>Wildfire history by community</h1>{coverage}{picker(data,"")}{source_note(status)}')
+        bc_points={p["name"]:p["id"] for p in json.loads((root/"config/places.json").read_bytes()) if p["region"]=="BC"}
         for p in data["places"]:
             name, area = p["name"], PROVINCES[p["region"]]
             count = len(p["records"])
@@ -227,8 +241,11 @@ def build(root=ROOT):
                 park_note='<p><a href="https://coolcode.ca/parkvisits/places/jasper-national-park/">Explore annual visits to Jasper National Park</a>. Attendance uses fiscal years and covers the park as a whole.</p>'
             other=b if p['slug']==a else a
             comparison=f'<p><a href="../../?first={p["slug"]}&amp;second={other}#compare">Compare {h(name)} with another community on two maps →</a></p>'
+            fire_history = ""
+            if p["region"]=="BC" and name in bc_points:
+                fire_history=f'<a href="../../evacuations/#place={h(bc_points[name])}">Check past evacuation orders and alerts at this point</a> · '
             body = f"""<a href="../">← All communities</a><h1>{h(title)}</h1><p class="intro">{h(description)}</p>{COMMITMENTS}
-{summary}{comparison}<p><a href="../../hotspots/?lat={p['lat']}&amp;lon={p['lon']}&amp;km=100">See recent satellite detections around {h(name)}</a></p>{results(p,data)}<section><h2>How to read this result</h2>
+{summary}{comparison}<p>{fire_history}<a href="../../hotspots/?lat={p['lat']}&amp;lon={p['lon']}&amp;km=100">See recent satellite detections around {h(name)}</a></p>{results(p,data)}<section><h2>How to read this result</h2>
 <p>Distances run from the federal place-name point to the nearest mapped area, including polygon holes. A fire that surrounds the point has distance zero only if the point falls in the mapped footprint. The point represents one location in the community.</p>
 <p>{agency} Coverage varies by agency, year and fire size. One incident can have several records. An unknown cause can mean the cause was undetermined or the agency supplied no information.
 Prescribed burns can also appear. This historical record cannot establish losses, property exposure or current fire risk.</p></section>

@@ -107,6 +107,46 @@ def main():
                 assert "49.10000, -122.60000" in page.inner_text("#mapHelp")
                 assert "within 25 km" in page.inner_text("#today")
                 page.screenshot(path=str(screenshots/"satellite-mobile.png"))
+                # Pin this walkthrough to a saved edition so future revisions cannot rewrite it.
+                import json
+                initial=json.loads((ROOT/'web/data/evacuations/index.json').read_bytes())['editions'][0]
+                tag=initial['sha256'][:24]
+                page.goto(f"http://127.0.0.1:{server.server_port}/firefootprints/evacuations/#place=JDIGT&edition={tag}")
+                page.wait_for_selector('#ev-map svg')
+                assert page.inner_text('#ev-orders')=='17' and page.inner_text('#ev-alerts')=='11'
+                page.select_option('#ev-month','2024-06')
+                page.locator("#ev-dates button").nth(6).click()
+                assert 'all clear' in page.inner_text('#ev-day')
+                for width in [320,390,740,1260]:
+                    page.set_viewport_size({'width':width,'height':1000})
+                    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+                    page.locator('#ev-result').scroll_into_view_if_needed()
+                    page.evaluate("document.getElementById('ev-result').scrollIntoView()")
+                    page.screenshot(path=screenshots/f'evacuations-{width}.png')
+                page.click('button[data-id="JBDIU"]')
+                assert page.locator('#ev-cards article').count()==3
+                page.select_option('#ev-focus','1523')
+                assert page.inner_text('#ev-orders')=='12' and page.inner_text('#ev-alerts')=='31'
+                assert 'start 2' in page.inner_text('#ev-cards')
+                with page.expect_download() as saved:
+                    page.click('#ev-csv')
+                assert '1523 4720' in saved.value.path().read_text()
+                page.reload()
+                page.wait_for_selector('#ev-map svg')
+                assert page.input_value('#ev-focus')=='1523'
+                page.click('button[data-id="JCLLT"]')
+                assert page.is_visible('#ev-long')
+                page.check('#ev-long')
+                assert 'long=1' in page.url
+                page.fill('#ev-query','Kelowna')
+                page.locator('#ev-list button').first.click()
+                assert 'No historical fire area' in page.inner_text('#ev-label')
+                page.fill('#ev-query','58.805555, -122.697222')
+                page.press('#ev-query','Enter')
+                page.wait_for_selector('#ev-map svg')
+                assert page.inner_text('#ev-orders')=='17'
+                assert '#' not in page.url and '58.80' not in page.url
+                assert not page.is_visible('#ev-link')
                 assert not errors,errors
                 browser.close()
         finally:
