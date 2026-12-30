@@ -44,7 +44,7 @@ export function findPlaces(all,query){
 
 export function analyze(row,long=false){
   const changes=[],notes=[],periods=[];
-  let invalid=false;
+  let invalid=false, tied=false, longSpan=false;
   for (const type of ['order','alert']){
     row[type].forEach((date,i)=>{
       if (!date)return;
@@ -55,30 +55,33 @@ export function analyze(row,long=false){
   changes.sort((a,b)=>a.date.localeCompare(b.date));
   const byDate=new Map();
   for(const {type,date} of changes){
-    if(byDate.has(date)&&byDate.get(date)!==type)
-      notes.push('Order and alert start together. Order takes precedence until the next change.');
+    if(byDate.has(date)&&byDate.get(date)!==type)tied=true;
     if(byDate.get(date)!=='order')byDate.set(date,type);
   }
+  if(tied)notes.push('Order and alert share a start date. No times were recorded. Giving the order priority until the next change is an assumption.');
   if(row.tactical)notes.push('Tactical evacuation dates are shown separately and add no days.');
   if(!changes.length)notes.push('No ordinary alert or order start is recorded. No duration calculated.');
   else if(invalid||changes.at(-1).date>row.clear){
-    notes.push('A date is out of sequence or a start is missing. This record is excluded from totals.');
+    if(row.ids?.includes(599)&&row.clear==='2017-09-04'&&row.alert.includes('2017-09-05'))
+      notes.push('The alert follows the all clear. GeoBC identified a likely input error in record 599 but could not tell which date to correct. This entry is excluded from totals.');
+    else notes.push('A date is out of sequence or a start is missing. This record is excluded from totals.');
   }else{
-    const span=stamp(row.clear)-stamp(changes[0].date);
-    const dates=[...byDate.keys(),row.clear];
-    if(span>366)notes.push(long?'Long span included by request. Verify these dates with the issuing authority.':
-      'More than 366 days to all clear. This record is excluded unless you include long spans.');
-    for(let i=0;i<dates.length-1;i++){
-      const from=stamp(dates[i]),until=stamp(dates[i+1]),type=byDate.get(dates[i]);
-      if(i+1<dates.length-1&&type===byDate.get(dates[i+1])){
+    // Keep half-open intervals for the union. Only the final status includes the all-clear day.
+    const end=stamp(row.clear)+1, span=end-stamp(changes[0].date);
+    const dates=[...byDate.keys()];
+    longSpan=span>366;
+    if(longSpan)notes.push(span+' calendar days from first start through all clear. Long spans can reflect ongoing threats or delays in recording the all clear. '+
+      (long?'Included by request.':'Excluded unless you include long spans.'));
+    for(let i=0;i<dates.length;i++){
+      const from=stamp(dates[i]),next=dates[i+1],type=byDate.get(dates[i]);
+      if(next&&type===byDate.get(next)){
         notes.push('Two consecutive '+type+' starts leave an uncertain gap. Only the later interval contributes days.');
         continue;
       }
-      if(until===from)notes.push('A start falls on the all-clear date and contributes zero elapsed days.');
-      else if(span<=366||long)periods.push({from,until,type});
+      if(!longSpan||long)periods.push({from,until:next?stamp(next):end,type});
     }
   }
-  return {...row,changes,notes:[...new Set(notes)],periods};
+  return {...row,changes,tied,longSpan,notes:[...new Set(notes)],periods};
 }
 
 export function union(items){

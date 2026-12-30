@@ -113,10 +113,10 @@ def main():
                 tag=initial['sha256'][:24]
                 page.goto(f"http://127.0.0.1:{server.server_port}/firefootprints/evacuations/#place=JDIGT&edition={tag}")
                 page.wait_for_selector('#ev-map svg')
-                assert page.inner_text('#ev-orders')=='17' and page.inner_text('#ev-alerts')=='11'
+                assert page.inner_text('#ev-orders')=='17' and page.inner_text('#ev-alerts')=='12'
                 page.select_option('#ev-month','2024-06')
                 page.locator("#ev-dates button").nth(6).click()
-                assert 'all clear' in page.inner_text('#ev-day')
+                assert 'all clear' in page.inner_text('#ev-day') and 'Alert only' in page.inner_text('#ev-day')
                 for width in [320,390,740,1260]:
                     page.set_viewport_size({'width':width,'height':1000})
                     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
@@ -126,7 +126,7 @@ def main():
                 page.click('button[data-id="JBDIU"]')
                 assert page.locator('#ev-cards article').count()==3
                 page.select_option('#ev-focus','1523')
-                assert page.inner_text('#ev-orders')=='12' and page.inner_text('#ev-alerts')=='31'
+                assert page.inner_text('#ev-orders')=='12' and page.inner_text('#ev-alerts')=='32'
                 assert 'start 2' in page.inner_text('#ev-cards')
                 with page.expect_download() as saved:
                     page.click('#ev-csv')
@@ -138,6 +138,23 @@ def main():
                 assert page.is_visible('#ev-long')
                 page.check('#ev-long')
                 assert 'long=1' in page.url
+                page.set_viewport_size({'width':320,'height':850})
+                page.click('#ev-cases summary')
+                for case, note in [('290','assumption'),('599','likely input error'),('564','765 calendar days')]:
+                    page.click(f'#ev-cases [data-case="{case}"]')
+                    page.wait_for_function("id => document.querySelector('#ev-focus').value===id",arg=case)
+                    page.wait_for_selector('#ev-map svg')
+                    assert note in page.inner_text('#ev-cards')
+                    assert f'example={case}' in page.url and f'edition={tag}' in page.url
+                    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                    if case=='290':
+                        assert page.inner_text('#ev-orders')=='4' and 'unknown' in page.inner_text('#ev-warning')
+                    else:
+                        assert page.inner_text('#ev-orders')=='—' and page.inner_text('#ev-alerts')=='—'
+                page.check('#ev-long')
+                page.reload()
+                page.wait_for_selector('#ev-map svg')
+                assert page.inner_text('#ev-orders')=='8' and page.inner_text('#ev-alerts')=='757'
                 page.fill('#ev-query','Kelowna')
                 page.locator('#ev-list button').first.click()
                 assert 'No historical fire area' in page.inner_text('#ev-label')

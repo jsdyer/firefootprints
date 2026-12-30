@@ -18,6 +18,12 @@ const short=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{year:'numeri
 const signature=p=>[p.lat,p.lon].map(n=>n.toFixed(6)).join(', ');
 const root=new URL('./data/evacuations/',import.meta.url);
 const cache=new Map();
+// Public examples in the original edition. Never put user-entered coordinates in a URL.
+const samples=new Map([
+  ['290',{lat:50.552,lon:-119.733}],
+  ['599',{lat:49.6995,lon:-119.7933}],
+  ['564',{lat:52.988,lon:-125.707}]
+]);
 let status,edition,doc,point,matched=[],active=[],view=0,request=0;
 
 async function load(file) {
@@ -161,15 +167,14 @@ function render(){
   const focus=$('focus').value;
   const rows=matched.filter(r=>!focus||String(r.ids[0])===focus);
   active=rows.map(r=>analyze(r,$('long').checked)).sort((a,b)=>b.clear.localeCompare(a.clear));
-  $('long-label').hidden=!active.some(r=>r.changes.length&&
-    Date.parse(r.clear)-Date.parse(r.changes[0].date)>366*86400000);
+  $('long-label').hidden=!active.some(r=>r.longSpan);
   const {periods,order,alert}=union(active);
   const n=active.length;
   const days=order+alert;
-  $('name').textContent=point.name;
-  $('point').textContent=(point.id?point.kind+' · '+point.id+' · ':'')+signature(point);
+  $('name').textContent=point.sample&&focus?active[0].event:point.name;
+  $('point').textContent=(point.id?point.kind+' · '+point.id+' · ':point.sample&&focus?'Example point · ':'')+signature(point);
   $('label').textContent=n?(count(n)+(n===1?' mapped entry':' mapped entries')+
-    ' · '+count(days)+' counted days · all clear through '+short(active[0].clear)):'No historical fire area matched this point';
+    ' · '+(days?count(days)+(days===1?' counted day':' counted days'):'no duration estimated')+' · all clear through '+short(active[0].clear)):'No historical fire area matched this point';
   $('orders').textContent=days?count(order):'—';
   $('alerts').textContent=days?count(alert):'—';
   $('focus').disabled=matched.length<2;
@@ -177,7 +182,11 @@ function render(){
   $('csv').disabled=!n;
   $('records').hidden=!n;
   $('warning').hidden=!active.some(r=>r.notes.length);
-  $('warning').textContent='Check the date notes below. Some entries need interpretation or have dates excluded from the estimates.';
+  const warnings=[];
+  if(active.some(r=>r.tied))warnings.push('Order and alert start on the same date. Their sequence is unknown. Estimates give the order priority.');
+  if(active.some(r=>r.longSpan))warnings.push('Spans over 366 days are '+($('long').checked?'included.':'excluded.'));
+  if(active.some(r=>!r.periods.length&&!r.longSpan))warnings.push('Entries with missing or inconsistent dates are excluded.');
+  $('warning').textContent=[...warnings,'See the date notes below.'].join(' ');
   $('strip').hidden=!days;
   $('strip').replaceChildren();
   $('runs').replaceChildren();
@@ -195,8 +204,8 @@ function render(){
     entry.append(name,make('span',range),make('b',count(len)+unit));
     $('runs').append(entry);
   }
-  $('explain').textContent=days?'Width represents counted days, with gaps removed. Dates show the first and last counted day. The all-clear date adds no days.':
-    n?'No complete elapsed days could be counted. See the source dates below.':
+  $('explain').textContent=days?'Each calendar day counts once, including the all-clear date. Width represents counted days with gaps removed.':
+    n?'No duration estimated for this selection. See the source dates below.':
     'Try a nearby point or a named example. A point can miss affected streets in the same community.';
   $('figure').hidden=!n;
   if(n)mapOf(active[0],n>1);
@@ -205,10 +214,11 @@ function render(){
   cards(active);
   for(const b of $('examples').querySelectorAll('button'))
     b.setAttribute('aria-pressed',String(b.dataset.id===point.id));
-  $('link').hidden=!point.id;
-  if(point.id){
-    const params=new URLSearchParams({place:point.id,edition:edition.sha256.slice(0,24)});
-    if(focus)params.set('record',focus);
+  $('link').hidden=!point.id&&!point.sample;
+  if(point.id||point.sample){
+    const params=new URLSearchParams(point.id?{place:point.id}:{example:point.sample});
+    params.set('edition',edition.sha256.slice(0,24));
+    if(focus||point.sample)params.set('record',focus);
     if($('long').checked)params.set('long','1');
     $('link').href='#'+params;
     history.replaceState(null,'','#'+params);
@@ -297,6 +307,11 @@ async function switchEdition(selection){
       b.dataset.id=key;
       $('examples').append(b);
     }
+    const sample=selection?.get('example');
+    if(samples.has(sample)){
+      await show({...samples.get(sample),sample,name:'Example point'},selection.get('record')??sample,selection.get('long')==='1');
+      return;
+    }
     const id=selection?.get('place')||point?.id;
     const target=doc.places.find(p=>p.id===id)||(!point?.id&&point);
     if(id&&!target){
@@ -324,6 +339,14 @@ $('search').onsubmit=e=>{
 $('search').addEventListener('focusout',e=>{
   if(!e.currentTarget.contains(e.relatedTarget))$('list').hidden=true;
 });
+for(const button of $('cases').querySelectorAll('button')){
+  button.onclick=async()=>{
+    if(!status)return;
+    $('capture').value='0';
+    await switchEdition(new URLSearchParams({example:button.dataset.case}));
+    if(!$('result').hidden)$('name').focus();
+  };
+}
 $('capture').onchange=()=>switchEdition();
 $('focus').onchange=render;
 $('long').onchange=render;
